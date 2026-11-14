@@ -1,6 +1,6 @@
 // Builds the two printed sheets from their templates:
-//   print/banner.html    one A4 landscape sheet holding two banner strips,
-//                        281 x 92 mm, German above and English below
+//   print/banner.html    one A4 portrait sheet holding three banner strips,
+//                        194 x 63.5 mm: German, English, German
 //   print/qr-cards.html  one A4 portrait sheet of eight small cards, the
 //                        address and the two codes only
 //
@@ -41,12 +41,30 @@ async function qr(data) {
   return svg.replace(/<path fill="#0000"[^>]*\/>/, "").trim();
 }
 
-// The cards sheet holds one card between <!-- card --> and <!-- /card -->,
-// repeated here, so a change to the card is made once.
+// Each template writes a piece once, between <!-- name --> and <!-- /name -->,
+// and the sheet is laid out here from those pieces, so a change of wording is
+// made in one place however many times it appears on the page. The pieces
+// sit together in the template; the laid-out sheet replaces them all.
 const SHEETS = [
-  { template: "banner.template.html", out: "banner.html" },
-  { template: "qr-cards.template.html", out: "qr-cards.html", cards: 8 },
+  { template: "banner.template.html", out: "banner.html", blocks: ["de", "en", "de"] },
+  { template: "qr-cards.template.html", out: "qr-cards.html", blocks: Array(8).fill("card") },
 ];
+
+function layOut(html, sheet) {
+  const found = {};
+  let at = -1;
+  html = html.replace(/<!-- (\w+) -->([\s\S]*?)<!-- \/\1 -->\s*/g, (m, name, body, i) => {
+    found[name] = body.trim();
+    if (at < 0) at = i;
+    return "";
+  });
+  if (at < 0) throw new Error(sheet.template + " has no <!-- name --> blocks");
+  const body = sheet.blocks.map((b) => {
+    if (!found[b]) throw new Error(sheet.template + " has no <!-- " + b + " --> block");
+    return found[b] + "\n";
+  }).join("");
+  return html.slice(0, at) + body + html.slice(at);
+}
 
 (async () => {
   const tokens = [
@@ -58,11 +76,7 @@ const SHEETS = [
   ];
   for (const sheet of SHEETS) {
     let html = fs.readFileSync(path.join(ROOT, "print", sheet.template), "utf8");
-    if (sheet.cards) {
-      const m = html.match(/<!-- card -->([\s\S]*?)<!-- \/card -->/);
-      if (!m) throw new Error(sheet.template + " has no <!-- card --> block");
-      html = html.replace(m[0], m[1].trim().concat("\n").repeat(sheet.cards));
-    }
+    html = layOut(html, sheet);
     // Every sheet carries both codes, and no token may be left behind.
     for (const must of ["__QR_REVIEW__", "__QR_FOLLOW__"]) {
       if (!html.includes(must)) throw new Error(sheet.template + " has no " + must);

@@ -1,9 +1,13 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Big Ben Pub — wall banner</title>
+<title>Big Ben Pub - wall banner</title>
 <style>
-/* A4 landscape, one cut across the middle: two banner strips, 281 x 92 mm.
-   Top strip German, bottom strip English, so one sheet gives one of each.
+/* A4 portrait, three banner strips, 194 x 63.5 mm: German, English, German.
+   Two to a landscape sheet, at 281 x 92 mm, was a little too big for the
+   wall. Each strip is still laid out at 281 x 92 below, and scaled to the
+   portrait print width as a whole, so its proportions and spacing are the
+   ones that were already right, only smaller. The sizes quoted in mm and pt
+   in this file are that layout size; printed, everything is 0.69 of it.
 
    Light ground, because the sign goes on a dark wall: a maroon panel would
    sink into it, a cream one reads as a sign hung on it. The maroon is kept
@@ -13,7 +17,7 @@
    Margins of 8mm rather than full bleed: a printer cannot reach the paper
    edge, and a full-bleed ground comes out with white edges that make the cut
    line impossible to follow. */
-@page { size: A4 landscape; margin: 8mm; }
+@page { size: A4 portrait; margin: 8mm; }
 
 @font-face{font-family:"Cabin";src:url(data:font/woff2;base64,__CABIN__) format("woff2");font-weight:600;font-display:block}
 @font-face{font-family:"Bitter";src:url(data:font/woff2;base64,__BITTER__) format("woff2");font-weight:700;font-display:block}
@@ -29,12 +33,18 @@ body{
   -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
 
-/* Two strips with a plain white gap between them, and no printed cut line:
-   a dashed line left marks on the edge of the sign however carefully it was
-   cut. Cut anywhere in the 8mm gap; each strip has its own maroon border.
-   92 + 8 + 92 = 192mm, inside the 194mm print area. More than that and
-   Chrome emits a second, blank page, which is how a 6mm gap once failed. */
-.sheet{width:281mm;display:flex;flex-direction:column;gap:8mm}
+/* Three strips with a plain white gap between them, and no printed cut
+   line: a dashed line left marks on the edge of the sign however carefully it
+   was cut. Cut anywhere in the 8mm gaps; each strip has its own maroon border.
+   3 x 63.5 + 2 x 8 = 206.5mm. The 37mm on top centres that in the 281mm
+   print area, with 0.5mm to spare at the foot: running right up to the end
+   of the print area makes Chrome emit a second, blank page. */
+.sheet{width:194mm;margin-top:37mm;display:flex;flex-direction:column;gap:8mm}
+
+/* 194 / 281 = 0.6904: the layout size scaled to the portrait print width,
+   which makes the strip 63.5mm high. zoom rather than transform, so the
+   strip's box shrinks too and the gaps between strips stay 8mm. */
+.strip{zoom:.6904}
 
 .strip{
   width:281mm;height:92mm;background:var(--paper);color:var(--maroon);
@@ -51,7 +61,7 @@ body{
   padding:3.6mm 14mm;flex:0 0 auto;
 }
 
-/* Two codes, review and Instagram, at 42mm each. At 50mm there was room for
+/* Two codes, review and follow, at 42mm each (29mm printed). At 50mm there was room for
    only one: the German joke line alone is 143mm wide, and two 50mm codes
    leave the text 138mm. At 42mm, 6mm apart, the text has 154mm. The asks are
    broken at the sentence on purpose: the German one is 152mm on one line,
@@ -89,11 +99,12 @@ body{
 }
 
 
-@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm} }
+@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:210mm;margin:0 auto} }
 </style>
 
 <div class="sheet">
 
+<!-- de -->
   <section class="strip">
     <div class="bar">Big Ben Pub · Oberrieden Dorf</div>
     <div class="body">
@@ -108,8 +119,10 @@ body{
       </div>
     </div>
   </section>
+<!-- /de -->
 
 
+<!-- en -->
   <section class="strip">
     <div class="bar">Big Ben Pub · Oberrieden Dorf</div>
     <div class="body">
@@ -124,5 +137,6 @@ body{
       </div>
     </div>
   </section>
+<!-- /en -->
 
 </div>

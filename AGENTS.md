@@ -386,12 +386,14 @@ anywhere else, the privacy page has to change in the same commit.
   somebody has to write it, and nobody will.
 ## `print/` is generated
 
-`banner.html`, `banner.pdf` and `banner.pptx` are all build outputs. Edit the
-generators, never the artefacts:
+`banner.*` (three strips on A4 portrait: German, English, German) and
+`qr-cards.*` (eight small cards of the codes alone) are all build outputs.
+Edit the generators, never the artefacts:
 
-    tk node print/make-banner.cjs        # banner.html, from banner.template.html
-    py -3.12 print/make-banner-pdf.py    # banner.pdf, from banner.html
-    tk node print/make-banner-pptx.cjs   # banner.pptx and the QR PNGs
+    tk node print/make-banner.cjs                # banner.html and qr-cards.html
+    py -3.12 print/make-banner-pdf.py            # banner.pdf
+    py -3.12 print/make-banner-pdf.py qr-cards   # qr-cards.pdf
+    tk node print/make-banner-pptx.cjs           # banner.pptx and the QR PNGs
 
 Nothing to install: the Node scripts use the machine's global `qrcode` and
 `pptxgenjs`, and the PDF script is standard-library Python and headless Chrome.

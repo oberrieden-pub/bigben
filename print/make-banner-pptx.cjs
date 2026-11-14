@@ -1,8 +1,13 @@
 // Builds print/banner.pptx: the wall banner as an editable PowerPoint.
 //
-// One A4 landscape slide carrying both strips, German above and English
-// below, so the whole thing is a single sheet through the printer and one
-// cut. Every piece is a real shape and can be dragged, retyped or recoloured.
+// One A4 portrait slide carrying three strips, German, English, German, so
+// the whole thing is a single sheet through the printer. Every piece is a
+// real shape and can be dragged, retyped or recoloured.
+//
+// Each strip is laid out at 281 x 92 mm, the size it had when two filled a
+// landscape sheet, and drawn at K times that, so it fits the portrait print
+// width with its proportions unchanged. Positions and font sizes below are
+// in that layout size; strip() and text() apply K.
 //
 // Fonts are deliberately ones that ship with Office. The site's own faces
 // (Bitter, Cabin, Geist) are web fonts, not installed on a normal machine, so
@@ -32,17 +37,22 @@ const CODES = [
 
 const MAROON = "531C23", GOLD = "DDBA7A", PAPER = "FBF7F0", TAN = "8A6239";
 
-const PAGE_W = 297, PAGE_H = 210; // A4 landscape, mm
+const PAGE_W = 210, PAGE_H = 297; // A4 portrait, mm
 const SHEET = 8;                  // a printer cannot reach the paper edge
-const W = 281, H = 92;            // the finished sign, mm
+const W = 281, H = 92;            // the strip's layout size, mm
+const K = (PAGE_W - SHEET * 2) / W; // 194 / 281: drawn 194 x 63.5 mm
 const BAR = 12;                   // fascia board
 const MARGIN = 14;
 const QRSIZE = 42;                // two codes; at 50 only one fits beside the text
 const QRGAP = 6;
 const QRX = W - MARGIN - QRSIZE * 2 - QRGAP; // left edge of the first code
-// 8 + 92 = 100, a 10mm gap to cut in, second strip 110 to 202, 8mm at the foot.
-const STRIP_Y = [SHEET, 110];
+// Three strips 8mm apart to cut in, the block centred on the page:
+// 3 x 63.5 + 2 x 8 = 206.5mm, starting 45.25mm down.
+const GAP = 8;
+const STRIP_Y = [0, 1, 2].map((i) => (PAGE_H - (3 * H * K + 2 * GAP)) / 2 + i * (H * K + GAP));
 
+const DE = 0, EN = 1;
+const ORDER = [DE, EN, DE];
 const CONTENT = [
   { quip: "Neue Website. Immer noch das gleiche gute Bier.",
     ask: ["Hat es Ihnen gefallen? Sagen Sie es Google.", "Wenn nicht, dem Wirt."],
@@ -53,10 +63,10 @@ const CONTENT = [
 ];
 
 const NOTES =
-  "One A4 landscape sheet, two strips, one cut. Finished size 281 x 92 mm each. " +
-  "Print at 100% scale with background graphics switched on, or the maroon bar " +
-  "will not appear. There is no printed cut line: cut anywhere in the white gap " +
-  "between the strips.\n\n" +
+  "One A4 portrait sheet, three strips: German, English, German. Finished size " +
+  "194 x 63.5 mm each. Print at 100% scale with background graphics switched on, " +
+  "or the maroon bar will not appear. There is no printed cut line: cut anywhere " +
+  "in the white gaps between the strips.\n\n" +
   "The left code points at oberrieden.pub/review, which redirects to the pub's " +
   "Google listing; the right one at oberrieden.pub/follow, a page offering Instagram or Facebook. If either account " +
   "ever changes, the site is what changes - the codes stay valid, so printed " +
@@ -69,8 +79,9 @@ function text(slide, x, y, w, h, body, o) {
   const runs = lines.map((t, i) => ({ text: t, options: { breakLine: i < lines.length - 1 } }));
   slide.addText(runs, {
     x: mm(x), y: mm(y), w: mm(w), h: mm(h),
-    fontFace: o.font, fontSize: o.size, color: o.colour, bold: !!o.bold,
-    charSpacing: o.spacing, align: o.align || "left", valign: o.anchor || "top",
+    // Type scales with the strip; one decimal, as PowerPoint shows it.
+    fontFace: o.font, fontSize: Math.round(o.size * K * 10) / 10, color: o.colour, bold: !!o.bold,
+    charSpacing: o.spacing && Math.round(o.spacing * K * 10) / 10, align: o.align || "left", valign: o.anchor || "top",
     // PowerPoint pads text boxes by default, which would push everything a
     // couple of millimetres off the alignment the shapes establish.
     margin: 0, wrap: true, fit: "none",
@@ -86,26 +97,28 @@ function rect(slide, pres, x, y, w, h, fill, line) {
 }
 
 function strip(slide, pres, oy, c) {
-  const ox = SHEET;
+  // Layout mm, measured from the strip's top-left, to page mm.
+  const r = (x, y, w, h) => [SHEET + x * K, oy + y * K, w * K, h * K];
   // The edge of the sign, so it reads as an object hung on a dark wall, and
   // so it is clear where to cut.
-  rect(slide, pres, ox, oy, W, H, PAPER, MAROON);
+  rect(slide, pres, ...r(0, 0, W, H), PAPER, MAROON);
   // The fascia board.
-  rect(slide, pres, ox, oy, W, BAR, MAROON);
+  rect(slide, pres, ...r(0, 0, W, BAR), MAROON);
 
-  text(slide, ox + MARGIN, oy, W - MARGIN * 2, BAR, "BIG BEN PUB  ·  OBERRIEDEN DORF",
+  text(slide, ...r(MARGIN, 0, W - MARGIN * 2, BAR), "BIG BEN PUB  ·  OBERRIEDEN DORF",
     { font: "Trebuchet MS", size: 11.5, colour: GOLD, bold: true, spacing: 3, anchor: "middle" });
-  text(slide, ox + MARGIN, oy + 24, QRX - MARGIN - 6, 20, "oberrieden.pub",
+  text(slide, ...r(MARGIN, 24, QRX - MARGIN - 6, 20), "oberrieden.pub",
     { font: "Georgia", size: 50, colour: MAROON, bold: true });
-  text(slide, ox + MARGIN, oy + 45.5, QRX - MARGIN - 6, 8, c.quip,
+  text(slide, ...r(MARGIN, 45.5, QRX - MARGIN - 6, 8), c.quip,
     { font: "Georgia", size: 18, colour: TAN, bold: true });
-  text(slide, ox + MARGIN, oy + 55, QRX - MARGIN - 6, 13, c.ask,
+  text(slide, ...r(MARGIN, 55, QRX - MARGIN - 6, 13), c.ask,
     { font: "Calibri", size: 14, colour: MAROON });
 
   CODES.forEach(([, png], i) => {
-    const x = ox + QRX + i * (QRSIZE + QRGAP);
-    slide.addImage({ path: png, x: mm(x), y: mm(oy + 25), w: mm(QRSIZE), h: mm(QRSIZE) });
-    text(slide, x - 3, oy + 69, QRSIZE + 6, 6, c.caps[i],
+    const x = QRX + i * (QRSIZE + QRGAP);
+    const [px, py, pw] = r(x, 25, QRSIZE, QRSIZE);
+    slide.addImage({ path: png, x: mm(px), y: mm(py), w: mm(pw), h: mm(pw) });
+    text(slide, ...r(x - 3, 69, QRSIZE + 6, 6), c.caps[i],
       { font: "Trebuchet MS", size: 10, colour: MAROON, bold: true, spacing: 1.5, align: "center" });
   });
 }
@@ -121,11 +134,11 @@ function strip(slide, pres, oy, c) {
   }
 
   const pres = new PptxGenJS();
-  pres.defineLayout({ name: "A4L", width: mm(PAGE_W), height: mm(PAGE_H) });
-  pres.layout = "A4L";
+  pres.defineLayout({ name: "A4P", width: mm(PAGE_W), height: mm(PAGE_H) });
+  pres.layout = "A4P";
   const slide = pres.addSlide();
   slide.background = { color: "FFFFFF" };
-  STRIP_Y.forEach((oy, i) => strip(slide, pres, oy, CONTENT[i]));
+  STRIP_Y.forEach((oy, i) => strip(slide, pres, oy, CONTENT[ORDER[i]]));
   slide.addNotes(NOTES);
 
   // The dimensions alone leave PowerPoint reporting "Custom". The sldSz type
