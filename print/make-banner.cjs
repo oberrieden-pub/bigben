@@ -1,9 +1,12 @@
-// Builds print/banner.html: one A4 landscape sheet holding two banner strips,
-// 281 x 92 mm, German above and English below.
+// Builds the two printed sheets from their templates:
+//   print/banner.html    one A4 landscape sheet holding two banner strips,
+//                        281 x 92 mm, German above and English below
+//   print/qr-cards.html  one A4 portrait sheet of eight small cards, the
+//                        address and the two codes only
 //
 // Self-contained on purpose. The fonts are embedded and the QR codes are
-// inline SVG, so the landlord can open the file on any machine, print it, and
-// get the pub's own typefaces and a scannable code with no network connection.
+// inline SVG, so the landlord can open either file on any machine, print it,
+// and get the pub's own typefaces and a scannable code with no network.
 //
 // Run with the globally installed qrcode package, nothing installed locally:
 //   tk node print/make-banner.cjs
@@ -38,8 +41,14 @@ async function qr(data) {
   return svg.replace(/<path fill="#0000"[^>]*\/>/, "").trim();
 }
 
+// The cards sheet holds one card between <!-- card --> and <!-- /card -->,
+// repeated here, so a change to the card is made once.
+const SHEETS = [
+  { template: "banner.template.html", out: "banner.html" },
+  { template: "qr-cards.template.html", out: "qr-cards.html", cards: 8 },
+];
+
 (async () => {
-  let html = fs.readFileSync(path.join(ROOT, "print", "banner.template.html"), "utf8");
   const tokens = [
     ["__CABIN__", font("cabin-600-latin.woff2")],
     ["__BITTER__", font("bitter-700-latin.woff2")],
@@ -47,11 +56,22 @@ async function qr(data) {
     ["__QR_REVIEW__", await qr(REVIEW)],
     ["__QR_FOLLOW__", await qr(FOLLOW)],
   ];
-  for (const [token, value] of tokens) {
-    if (!html.includes(token)) throw new Error("template has no " + token);
-    html = html.split(token).join(value);
+  for (const sheet of SHEETS) {
+    let html = fs.readFileSync(path.join(ROOT, "print", sheet.template), "utf8");
+    if (sheet.cards) {
+      const m = html.match(/<!-- card -->([\s\S]*?)<!-- \/card -->/);
+      if (!m) throw new Error(sheet.template + " has no <!-- card --> block");
+      html = html.replace(m[0], m[1].trim().concat("\n").repeat(sheet.cards));
+    }
+    // Every sheet carries both codes, and no token may be left behind.
+    for (const must of ["__QR_REVIEW__", "__QR_FOLLOW__"]) {
+      if (!html.includes(must)) throw new Error(sheet.template + " has no " + must);
+    }
+    for (const [token, value] of tokens) html = html.split(token).join(value);
+    const left = html.match(/__[A-Z0-9_]+__/);
+    if (left) throw new Error(sheet.template + " still has " + left[0]);
+    const out = path.join(ROOT, "print", sheet.out);
+    fs.writeFileSync(out, html);
+    console.log(`wrote ${out}  (${Math.floor(fs.statSync(out).size / 1024)} KB)`);
   }
-  const out = path.join(ROOT, "print", "banner.html");
-  fs.writeFileSync(out, html);
-  console.log(`wrote ${out}  (${Math.floor(fs.statSync(out).size / 1024)} KB)`);
 })();

@@ -11,9 +11,22 @@ Keep them in step. All three are generated, with nothing installed in the
 repo: the two Node scripts use the machine's global `qrcode` and `pptxgenjs`,
 and the PDF script is standard-library Python driving headless Chrome.
 
-    tk node print/make-banner.cjs        # banner.html, from banner.template.html
+    tk node print/make-banner.cjs        # banner.html and qr-cards.html, from their templates
     py -3.12 print/make-banner-pdf.py    # banner.pdf, from banner.html
+    py -3.12 print/make-banner-pdf.py qr-cards   # qr-cards.pdf, from qr-cards.html
     tk node print/make-banner-pptx.cjs   # banner.pptx and the two QR PNGs
+
+## The small cards
+
+`qr-cards.pdf` (and `qr-cards.html`) is one A4 portrait sheet of eight cards,
+90 x 62 mm, for tables, the bar or the door: `oberrieden.pub` above the same
+two codes as the banner, at 30 mm, and nothing else. The captions carry both
+languages, so one sheet serves every table. Like the banner, each card has its
+own maroon border and there are no printed cut lines; cut in the 6 mm gaps.
+
+The card is written once in `qr-cards.template.html`, between `<!-- card -->`
+and `<!-- /card -->`; `make-banner.cjs` repeats it eight times. Print it the
+same way as the banner: background graphics on, scale 100%.
 
 The Node scripts replaced `make-banner.py` and `make-banner-pptx.py`, which
 needed segno and python-pptx; the rebuilt machine has neither.
