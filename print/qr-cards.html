@@ -24,9 +24,14 @@ body{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 
 /* Two columns of four, 90 x 62 mm each. 4 x 62 + 3 x 6 = 266 mm, well
    inside the 281 mm print area: the banner showed that running close to it
-   makes Chrome emit a second, blank page. 2 x 90 + 10 = 190 of 194 across. */
+   makes Chrome emit a second, blank page. 2 x 90 + 10 = 190 of 194 across.
+
+   Centred on the paper: auto side margins take up the 4 mm across, and 7.5 mm
+   on top puts the block 15.5 mm from the top edge and 15.5 mm from the bottom
+   (8 + 7.5 + 266 + 15.5 = 297). The bottom is left as space, not margin, so
+   the sheet stays 7.5 mm clear of the end of the page. */
 .sheet{
-  width:190mm;display:grid;
+  width:190mm;margin:7.5mm auto 0;display:grid;
   grid-template-columns:90mm 90mm;grid-auto-rows:62mm;gap:6mm 10mm;
 }
 
@@ -54,7 +59,7 @@ body{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
 .cap span{display:block;color:var(--tan)}
 
-@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:206mm} }
+@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:206mm;margin:0 auto} }
 </style>
 
 <div class="sheet">
