@@ -1,20 +1,25 @@
 # Print
 
-Two formats of the same sign:
+The same sign in two sizes, each in three formats:
 
-- `banner.pdf` - hand this to a print shop, or print it yourself
-- `banner.html` - the source of the PDF; prints fine straight from a browser
-- `banner.pptx` - the same thing editable: two A4 portrait slides, three
-  strips each, one language per slide
+- `banner-large.*` - two strips of 281 x 92 mm on A4 landscape, German and
+  English, one sheet
+- `banner.*` - three strips of 194 x 63.5 mm on A4 portrait, two pages:
+  three German, then three English
 
-Keep them in step. All three are generated, with nothing installed in the
+- `.pdf` - hand this to a print shop, or print it yourself
+- `.html` - the source of the PDF; prints fine straight from a browser
+- `.pptx` - the same thing editable, a slide per page
+
+Keep them in step. All of them are generated, with nothing installed in the
 repo: the two Node scripts use the machine's global `qrcode` and `pptxgenjs`,
 and the PDF script is standard-library Python driving headless Chrome.
 
-    tk node print/make-banner.cjs        # banner.html and qr-cards.html, from their templates
+    tk node print/make-banner.cjs        # banner, banner-large and qr-cards .html
     py -3.12 print/make-banner-pdf.py    # banner.pdf, from banner.html
-    py -3.12 print/make-banner-pdf.py qr-cards   # qr-cards.pdf, from qr-cards.html
-    tk node print/make-banner-pptx.cjs   # banner.pptx and the two QR PNGs
+    py -3.12 print/make-banner-pdf.py banner-large   # banner-large.pdf
+    py -3.12 print/make-banner-pdf.py qr-cards       # qr-cards.pdf
+    tk node print/make-banner-pptx.cjs   # both .pptx and the two QR PNGs
 
 ## The small cards
 
@@ -46,10 +51,11 @@ them would only produce a silent substitution that looks wrong.
 8 mm white gap between them, the block centred on the page. Print one page or
 both, as many as each language needs.
 
-It was two strips of 281 x 92 mm on a landscape sheet, which was a little too
-big for the wall. The strip kept its layout and was scaled to fit the portrait
-width (0.69), so the template and the deck script still lay it out at
-281 x 92 and draw it smaller. The wording is written once per language; which
+`banner-large.html` is the original: two strips of 281 x 92 mm on a
+landscape sheet, German above and English below. That was a little too big for
+some spots, so the smaller one was added beside it, not instead of it. Both
+come from `banner.template.html`: the strip is laid out once at 281 x 92, and
+the small banner scales it to the portrait width (0.69). The wording is written once per language; which
 strips go on which page is set in `make-banner.cjs` and `make-banner-pptx.cjs`.
 
 There is deliberately **no printed cut line**. A dashed line left marks on the
@@ -60,7 +66,7 @@ border, so the gap is obvious without one.
 
 Open `banner.html` in a browser and print with:
 
-- **Portrait**
+- **Portrait** for `banner`, **Landscape** for `banner-large`
 - **Background graphics ON** - without this the maroon does not print and you
   get cream text on white paper, i.e. nothing.
 - Scale **100%**, not "fit to page".
@@ -103,11 +109,11 @@ Both codes are version 3 at error level **Q**, which recovers about a quarter
 of the code if part of it is scuffed or in shadow. Both addresses fit that size
 at Q; a longer address would push the code up a size or down to level M.
 
-Each is 29 mm on the banner (42 mm in the layout, before scaling) and 30 mm
-on the cards, maroon on cream, which measures 12.6:1 - well inside what a
+Each is 42 mm on the large banner, 29 mm on the small one and 30 mm on the
+cards, maroon on cream, which measures 12.6:1 - well inside what a
 phone camera reads. They were one code at 50 mm until the Follow us code was
 added. Two at 50 mm leave the text too narrow for the German lines. The deck
 script regenerates both PNGs on every run, so they cannot drift from the
-addresses. The web address is not a code at all: it is set large (50pt in the
-layout, about 35pt printed) so it can be read from across the room, which no
+addresses. The web address is not a code at all: it is set large (50pt on the
+large banner, about 35pt on the small one) so it can be read from across the room, which no
 QR of this size can be.

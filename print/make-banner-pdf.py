@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Builds a PDF of a printed sheet from its HTML using headless Chrome:
 print/banner.pdf from print/banner.html by default, or print/<name>.pdf
-from print/<name>.html when a name is given (qr-cards for the small cards).
+from print/<name>.html when a name is given (banner-large, qr-cards).
 
 Chrome rather than LibreOffice on purpose. LibreOffice cannot run here at all
 (its wrapper wants a unix socket), and even where it does run it converts the
@@ -9,7 +9,7 @@ Chrome rather than LibreOffice on purpose. LibreOffice cannot run here at all
 draws the QR as vector paths rather than a bitmap, so it stays sharp at any
 size a print shop cares to use.
 
-Run:  py -3.12 print/make-banner-pdf.py [qr-cards]
+Run:  py -3.12 print/make-banner-pdf.py [banner-large | qr-cards]
 """
 import os
 import pathlib

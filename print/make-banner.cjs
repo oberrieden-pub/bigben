@@ -1,6 +1,9 @@
 // Builds the two printed sheets from their templates:
+//   print/banner-large.html  one A4 landscape sheet of two banner strips,
+//                            281 x 92 mm, German above and English below
 //   print/banner.html    two A4 portrait pages of three banner strips,
 //                        194 x 63.5 mm: German, then English
+//                        (both from banner.template.html)
 //   print/qr-cards.html  one A4 portrait sheet of eight small cards, the
 //                        address and the two codes only
 //
@@ -45,8 +48,13 @@ async function qr(data) {
 // inside one <div class="sheet">. The pages are laid out here from those
 // pieces, one sheet div per page, so a change of wording is made in one place
 // however many times it appears.
+// The two banner sizes share a template; size picks the CSS for each.
 const SHEETS = [
+  { template: "banner.template.html", out: "banner-large.html",
+    set: { __PAGE__: "A4 landscape", __SIZE__: "large" },
+    pages: [["de", "en"]] },
   { template: "banner.template.html", out: "banner.html",
+    set: { __PAGE__: "A4 portrait", __SIZE__: "small" },
     pages: [["de", "de", "de"], ["en", "en", "en"]] },
   { template: "qr-cards.template.html", out: "qr-cards.html",
     pages: [Array(8).fill("card")] },
@@ -82,7 +90,9 @@ function layOut(html, sheet) {
     for (const must of ["__QR_REVIEW__", "__QR_FOLLOW__"]) {
       if (!html.includes(must)) throw new Error(sheet.template + " has no " + must);
     }
-    for (const [token, value] of tokens) html = html.split(token).join(value);
+    for (const [token, value] of [...Object.entries(sheet.set || {}), ...tokens]) {
+      html = html.split(token).join(value);
+    }
     const left = html.match(/__[A-Z0-9_]+__/);
     if (left) throw new Error(sheet.template + " still has " + left[0]);
     const out = path.join(ROOT, "print", sheet.out);
