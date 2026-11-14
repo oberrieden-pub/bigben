@@ -1,8 +1,8 @@
 // Builds print/banner.pptx: the wall banner as an editable PowerPoint.
 //
-// One A4 portrait slide carrying three strips, German, English, German, so
-// the whole thing is a single sheet through the printer. Every piece is a
-// real shape and can be dragged, retyped or recoloured.
+// Two A4 portrait slides of three strips each, German then English, so
+// each language prints as one sheet. Every piece is a real shape and can be
+// dragged, retyped or recoloured.
 //
 // Each strip is laid out at 281 x 92 mm, the size it had when two filled a
 // landscape sheet, and drawn at K times that, so it fits the portrait print
@@ -52,7 +52,7 @@ const GAP = 8;
 const STRIP_Y = [0, 1, 2].map((i) => (PAGE_H - (3 * H * K + 2 * GAP)) / 2 + i * (H * K + GAP));
 
 const DE = 0, EN = 1;
-const ORDER = [DE, EN, DE];
+const PAGES = [[DE, DE, DE], [EN, EN, EN]];
 const CONTENT = [
   { quip: "Neue Website. Immer noch das gleiche gute Bier.",
     ask: ["Hat es Ihnen gefallen? Sagen Sie es Google.", "Wenn nicht, dem Wirt."],
@@ -63,7 +63,7 @@ const CONTENT = [
 ];
 
 const NOTES =
-  "One A4 portrait sheet, three strips: German, English, German. Finished size " +
+  "Three strips to a sheet, one language per slide. Finished size " +
   "194 x 63.5 mm each. Print at 100% scale with background graphics switched on, " +
   "or the maroon bar will not appear. There is no printed cut line: cut anywhere " +
   "in the white gaps between the strips.\n\n" +
@@ -136,10 +136,12 @@ function strip(slide, pres, oy, c) {
   const pres = new PptxGenJS();
   pres.defineLayout({ name: "A4P", width: mm(PAGE_W), height: mm(PAGE_H) });
   pres.layout = "A4P";
-  const slide = pres.addSlide();
-  slide.background = { color: "FFFFFF" };
-  STRIP_Y.forEach((oy, i) => strip(slide, pres, oy, CONTENT[ORDER[i]]));
-  slide.addNotes(NOTES);
+  for (const page of PAGES) {
+    const slide = pres.addSlide();
+    slide.background = { color: "FFFFFF" };
+    STRIP_Y.forEach((oy, i) => strip(slide, pres, oy, CONTENT[page[i]]));
+    slide.addNotes(NOTES);
+  }
 
   // The dimensions alone leave PowerPoint reporting "Custom". The sldSz type
   // attribute is what makes the Slide Size dialog say A4, which is what the

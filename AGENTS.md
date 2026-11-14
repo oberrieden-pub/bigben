@@ -386,7 +386,7 @@ anywhere else, the privacy page has to change in the same commit.
   somebody has to write it, and nobody will.
 ## `print/` is generated
 
-`banner.*` (three strips on A4 portrait: German, English, German) and
+`banner.*` (two A4 portrait pages, three German strips then three English) and
 `qr-cards.*` (eight small cards of the codes alone) are all build outputs.
 Edit the generators, never the artefacts:
 

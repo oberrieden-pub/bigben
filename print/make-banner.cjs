@@ -1,6 +1,6 @@
 // Builds the two printed sheets from their templates:
-//   print/banner.html    one A4 portrait sheet holding three banner strips,
-//                        194 x 63.5 mm: German, English, German
+//   print/banner.html    two A4 portrait pages of three banner strips,
+//                        194 x 63.5 mm: German, then English
 //   print/qr-cards.html  one A4 portrait sheet of eight small cards, the
 //                        address and the two codes only
 //
@@ -42,28 +42,29 @@ async function qr(data) {
 }
 
 // Each template writes a piece once, between <!-- name --> and <!-- /name -->,
-// and the sheet is laid out here from those pieces, so a change of wording is
-// made in one place however many times it appears on the page. The pieces
-// sit together in the template; the laid-out sheet replaces them all.
+// inside one <div class="sheet">. The pages are laid out here from those
+// pieces, one sheet div per page, so a change of wording is made in one place
+// however many times it appears.
 const SHEETS = [
-  { template: "banner.template.html", out: "banner.html", blocks: ["de", "en", "de"] },
-  { template: "qr-cards.template.html", out: "qr-cards.html", blocks: Array(8).fill("card") },
+  { template: "banner.template.html", out: "banner.html",
+    pages: [["de", "de", "de"], ["en", "en", "en"]] },
+  { template: "qr-cards.template.html", out: "qr-cards.html",
+    pages: [Array(8).fill("card")] },
 ];
 
 function layOut(html, sheet) {
   const found = {};
-  let at = -1;
-  html = html.replace(/<!-- (\w+) -->([\s\S]*?)<!-- \/\1 -->\s*/g, (m, name, body, i) => {
+  html = html.replace(/<!-- (\w+) -->([\s\S]*?)<!-- \/\1 -->\s*/g, (m, name, body) => {
     found[name] = body.trim();
-    if (at < 0) at = i;
     return "";
   });
-  if (at < 0) throw new Error(sheet.template + " has no <!-- name --> blocks");
-  const body = sheet.blocks.map((b) => {
+  const empty = /<div class="sheet">\s*<\/div>/;
+  if (!empty.test(html)) throw new Error(sheet.template + " needs its blocks inside one sheet div");
+  const pages = sheet.pages.map((page) => '<div class="sheet">\n' + page.map((b) => {
     if (!found[b]) throw new Error(sheet.template + " has no <!-- " + b + " --> block");
     return found[b] + "\n";
-  }).join("");
-  return html.slice(0, at) + body + html.slice(at);
+  }).join("") + "</div>\n").join("");
+  return html.replace(empty, () => pages.trim());
 }
 
 (async () => {

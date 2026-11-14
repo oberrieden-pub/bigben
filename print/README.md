@@ -4,8 +4,8 @@ Two formats of the same sign:
 
 - `banner.pdf` - hand this to a print shop, or print it yourself
 - `banner.html` - the source of the PDF; prints fine straight from a browser
-- `banner.pptx` - the same thing editable: one A4 portrait slide carrying
-  all three strips, so it is one sheet through the printer
+- `banner.pptx` - the same thing editable: two A4 portrait slides, three
+  strips each, one language per slide
 
 Keep them in step. All three are generated, with nothing installed in the
 repo: the two Node scripts use the machine's global `qrcode` and `pptxgenjs`,
@@ -41,15 +41,16 @@ The deck uses Georgia and Trebuchet MS rather than the site's own Bitter and
 Cabin. Those are web fonts and are not installed on a normal machine, so naming
 them would only produce a silent substitution that looks wrong.
 
-`banner.html` - one A4 **portrait** sheet holding three banner strips,
-194 x 63.5 mm: German, English, German, with a plain 8 mm white gap between
-them, the block centred on the page.
+`banner.html` - two A4 **portrait** pages, each holding three banner strips,
+194 x 63.5 mm: three German on page 1, three English on page 2, with a plain
+8 mm white gap between them, the block centred on the page. Print one page or
+both, as many as each language needs.
 
 It was two strips of 281 x 92 mm on a landscape sheet, which was a little too
 big for the wall. The strip kept its layout and was scaled to fit the portrait
 width (0.69), so the template and the deck script still lay it out at
-281 x 92 and draw it smaller. The wording is written once per language; the
-order of the strips is set in `make-banner.cjs` and `make-banner-pptx.cjs`.
+281 x 92 and draw it smaller. The wording is written once per language; which
+strips go on which page is set in `make-banner.cjs` and `make-banner-pptx.cjs`.
 
 There is deliberately **no printed cut line**. A dashed line left marks on the
 edge of the sign however carefully it was cut. Each strip has its own maroon

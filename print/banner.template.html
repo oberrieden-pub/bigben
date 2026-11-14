@@ -2,7 +2,8 @@
 <meta charset="utf-8">
 <title>Big Ben Pub - wall banner</title>
 <style>
-/* A4 portrait, three banner strips, 194 x 63.5 mm: German, English, German.
+/* A4 portrait, two pages of three banner strips, 194 x 63.5 mm: three
+   German on the first page, three English on the second.
    Two to a landscape sheet, at 281 x 92 mm, was a little too big for the
    wall. Each strip is still laid out at 281 x 92 below, and scaled to the
    portrait print width as a whole, so its proportions and spacing are the
@@ -40,6 +41,8 @@ body{
    print area, with 0.5mm to spare at the foot: running right up to the end
    of the print area makes Chrome emit a second, blank page. */
 .sheet{width:194mm;margin-top:37mm;display:flex;flex-direction:column;gap:8mm}
+/* One sheet per page. */
+.sheet + .sheet{break-before:page}
 
 /* 194 / 281 = 0.6904: the layout size scaled to the portrait print width,
    which makes the strip 63.5mm high. zoom rather than transform, so the
@@ -99,7 +102,7 @@ body{
 }
 
 
-@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:210mm;margin:0 auto} }
+@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:210mm;margin:0 auto 10mm} }
 </style>
 
 <div class="sheet">
