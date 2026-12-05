@@ -10,8 +10,8 @@
    and this lays it out. A short, fixed address for the same reason as
    /review and /follow: the printed code never changes.
 
-   One language per page, with a switch to the other at the top, like the
-   site's own. Every name, note and title falls back to the other language
+   One language per page, with the switch to the other where the site has
+   it: a flag chip at the right of the maroon top bar. Every name, note and title falls back to the other language
    when it has none in this one, so nothing is ever blank; the fallback text
    carries its own lang attribute.
 
@@ -117,6 +117,12 @@ const copy = {
         font-display: swap;
       }
       @font-face {
+        font-family: "Geist";
+        src: url("/fonts/geist-600-latin.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
         font-family: "Cabin";
         src: url("/fonts/cabin-600-latin.woff2") format("woff2");
         font-weight: 600;
@@ -139,32 +145,54 @@ const copy = {
         box-sizing: border-box;
         padding-bottom: 32px;
       }
-      .bar {
-        margin: 0;
+      /* The main site's top bar, copied rather than imported (this page does
+         not load site.css): the signboard maroon, the wordmark in the
+         middle, and the other language as a flag chip on the right, the same
+         chip in the same place as on every other page. Kept on screen, so
+         the switch is there wherever you are in the menu. */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 12px;
         padding: 12px 20px;
         background: #531c23;
-        color: #ddba7a;
-        font: 600 13px/1.4 Cabin, system-ui, sans-serif;
-        letter-spacing: .2em;
-        text-align: center;
         border-bottom: 1px solid #fbf7f0;
       }
-      header { padding: 24px 20px 4px; text-align: center }
-      h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
-      /* The other language, as a chip under the heading. */
-      .lang {
+      .topmark {
+        grid-column: 2;
+        font: 600 14px/1.15 Cabin, system-ui, Arial, sans-serif;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        text-align: center;
+        color: #ddba7a;
+      }
+      .chip {
+        justify-self: end;
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        margin-top: 12px;
-        padding: 6px 14px;
-        border: 1px solid #d9c9ae;
-        border-radius: 999px;
-        color: #531c23;
-        font: 600 15px/1.3 Cabin, system-ui, sans-serif;
+        min-height: 44px;
+        box-sizing: border-box;
+        padding: 6px 13px;
+        font: 600 12px/1.2 Geist, system-ui, Arial, sans-serif;
+        color: #f0e8dc;
         text-decoration: none;
+        white-space: nowrap;
+        background: #5e2129;
+        border: 1px solid #7a343d;
+        border-radius: 4px;
       }
-      .lang :global(.flag) { width: 18px; height: 18px; flex: none; clip-path: circle(50%) }
+      .chip:hover { border-color: #ddba7a }
+      .chip :global(.flag) { width: 1.35em; height: 1.35em; flex: none; clip-path: circle(50%) }
+      @media (max-width: 700px) {
+        .chip { padding: 11px 14px }
+      }
+      header { padding: 28px 20px 8px; text-align: center }
+      h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
       main { padding: 0 20px }
 
       section { margin-top: 28px }
@@ -199,10 +227,12 @@ const copy = {
   </head>
   <body>
     <div class="card">
-      <p class="bar">BIG BEN PUB · OBERRIEDEN DORF</p>
+      <div class="topbar">
+        <span class="topmark">Big Ben<br />Pub</span>
+        <a class="chip" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
+      </div>
       <header>
         <h1>{copy.heading}</h1>
-        <a class="lang" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
       </header>
       <main>
         {sections.map((s) => {
