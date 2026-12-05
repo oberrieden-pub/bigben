@@ -418,7 +418,7 @@ code before handing it over.
 
 `oberrieden.pub/menu` is laid out by `src/pages/menu/index.astro` from
 `src/data/menu.json`, and that file is normally written by the landlord's
-editing page (`menu-editor/`, a Google Apps Script web app) through the
+editing page (`menu-editor/`, a Cloudflare Worker behind Cloudflare Access) through the
 "Update the menu" workflow (`.github/workflows/menu.yml`). Commits titled
 "Menu: updated from the editing page" by `github-actions[bot]` are his
 saves: pull before working, and do not "tidy" them away.
@@ -434,8 +434,14 @@ saves: pull before working, and do not "tidy" them away.
   reprint.
 - The menu has prices; the main page's "Bar and snacks" list does not.
   That is deliberate: the list is a summary that never needs updating.
+- The Worker serves `menu-editor/Editor.html` from main on every visit, so
+  merging a change to it puts it on the landlord's phone at once. Try it in
+  preview mode first (`menu-editor/README.md`), and keep `data-api=""` on
+  its `<html>` tag. Only `worker.js` changes need pasting into Cloudflare.
+- Who may edit is the Cloudflare Access policy, nowhere else. Do not add a
+  second list of editors to the code.
 
-`menu-editor/README.md` has the setup, the key and its limits, and what to
+`menu-editor/README.md` has the setup, who can edit, the keys, and what to
 do when a save fails.
 
 ## Verifying your work

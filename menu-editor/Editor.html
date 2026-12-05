@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-api="">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Ben Menu</title>
 <!--
-  The landlord's menu editing page. Served by Code.gs as a Google Apps Script
-  web app; opened straight from a file (or tk serve) it runs in preview mode
-  on the site's own menu.json and saves nothing.
+  The landlord's menu editing page. The Worker (worker.js) serves this file
+  from main at edit.oberrieden.pub and sets data-api="/api" above; merging a
+  change to it here is what puts it on his phone. Opened any other way (tk
+  serve) data-api stays empty and it runs in preview mode on the site's own
+  menu.json and saves nothing.
 
-  Self-contained on purpose: no fonts, scripts or styles from anywhere else.
-  Inputs are 16px so a phone does not zoom in on them.
+  Self-contained on purpose: no fonts, scripts or styles from anywhere else
+  (the Worker's Content-Security-Policy allows none). Inputs are 16px so a
+  phone does not zoom in on them.
 -->
 <style>
   :root { --maroon:#531c23; --paper:#fbf7f0; --gold:#ddba7a; --tan:#8a6239; --line:#e3d6c1; --ink:#2b1a14; --red:#a4262c; --green:#2e6b3a; }
@@ -19,7 +21,7 @@
   [hidden] { display: none !important } /* .details sets display:grid, which would win */
   body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; padding-bottom:96px }
   .bar { position:sticky; top:0; z-index:2; background:var(--maroon); color:var(--gold); padding:12px 16px; font:700 20px/1.2 Georgia, serif; display:flex; justify-content:space-between; align-items:baseline; gap:12px }
-  .bar a { color:var(--gold); font:14px/1 system-ui, sans-serif }
+  .bar a { color:var(--gold); font:14px/1 system-ui, sans-serif; margin-left:14px; white-space:nowrap }
   .wrap { max-width:640px; margin:0 auto; padding:0 12px }
   #status { margin:12px 0; padding:10px 12px; border-radius:8px; background:#efe6d8; min-height:1.4em }
   #status.ok { background:#e3efe4; color:var(--green) }
@@ -64,7 +66,7 @@
 </style>
 </head>
 <body>
-<div class="bar"><span>Big Ben Menu</span><a href="https://oberrieden.pub/menu" target="_blank" rel="noopener">See the menu ↗</a></div>
+<div class="bar"><span>Big Ben Menu</span><span><a href="https://oberrieden.pub/menu" target="_blank" rel="noopener">See the menu ↗</a><a id="signout" href="/cdn-cgi/access/logout" hidden>Sign out</a></span></div>
 <div class="wrap">
   <div id="previewNote" class="preview" hidden>Preview only: this copy is not connected to the website, and nothing is saved.</div>
   <div id="status" role="status" aria-live="polite">Loading the menu…</div>
@@ -79,7 +81,10 @@
 <script>
 (function () {
   "use strict";
-  var LIVE = typeof google !== "undefined" && google.script && google.script.run;
+  var API = document.documentElement.getAttribute("data-api") || "";
+  var LIVE = API !== "";
+  var DRAFT = "bigben-menu-draft";
+  var SIGNED_OUT = "Your sign-in has run out. Reload the page to sign in again; your changes will be kept.";
   var menu = null, version = null, dirty = false, busy = false, nextId = 1;
   var open = {};               // item ids whose "More" panel is open
   var armed = null;            // the remove button waiting for a second tap
@@ -97,17 +102,42 @@
     return n;
   };
 
-  // ---- talking to Code.gs (or pretending to, in preview) -----------------
+  // ---- talking to the Worker (or pretending to, in preview) ---------------
   function call(fn, args) {
-    return new Promise(function (resolve, reject) {
-      if (LIVE) {
-        var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e && e.message ? e : new Error(String(e))); });
-        r[fn].apply(r, args || []);
-      } else {
-        preview[fn].apply(null, args || []).then(resolve, reject);
-      }
+    args = args || [];
+    if (!LIVE) return preview[fn].apply(null, args);
+    if (fn === "loadMenu") return api("/menu");
+    if (fn === "saveMenu") return api("/save", { menu: args[0], version: args[1] }).then(function (d) { return d.since; });
+    return api("/status?since=" + encodeURIComponent(args[0])).then(function (d) { return d.status; });
+  }
+  function api(path, body) {
+    return fetch(API + path, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      redirect: "manual", cache: "no-store", credentials: "same-origin",
+    }).then(function (r) {
+      // Cloudflare Access sends an expired sign-in back to Google.
+      if (r.type === "opaqueredirect") { keepDraft(); throw new Error(SIGNED_OUT); }
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) return d;
+        if (r.status === 401 || (r.status === 403 && !d.error)) { keepDraft(); throw new Error(SIGNED_OUT); }
+        throw new Error(d.error || "The editing page answered " + r.status + ". Try again in a minute.");
+      });
+    }, function () {
+      throw new Error("No connection to the website. Check the phone's signal, then try again.");
     });
   }
+
+  // Unsaved changes survive a reload to sign in again, if the menu on the
+  // site has not changed in between.
+  function keepDraft() {
+    try { if (dirty && menu) localStorage.setItem(DRAFT, JSON.stringify({ version: version, menu: menu })); } catch (e) {}
+  }
+  function takeDraft() {
+    try { var d = JSON.parse(localStorage.getItem(DRAFT) || "null"); localStorage.removeItem(DRAFT); return d; } catch (e) { return null; }
+  }
+  function dropDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
   var preview = {
     t: 0,
     loadMenu: function () {
@@ -300,7 +330,7 @@
         call("publishStatus", [since]).then(function (s) {
           if (s === "done") {
             status("Saved. The website shows the new menu in about two minutes.", "ok");
-            dirty = false;
+            dirty = false; dropDraft();
             return reload(true);
           }
           if (s === "refused") {
@@ -312,7 +342,7 @@
         }, function () { if (!tooLong()) setTimeout(poll, 10000); });
       })();
     }, function (e) {
-      status(e.message, "bad");
+      status(e.message + (e.message === SIGNED_OUT ? "" : " Your changes are still on this page."), "bad");
       setBusy(false);
     });
   }
@@ -320,9 +350,13 @@
   function reload(keepStatus) {
     if (!keepStatus) status("Loading the menu…");
     return call("loadMenu").then(function (r) {
-      menu = prepare(r.menu); version = r.version; dirty = false; open = {};
+      var draft = LIVE && !keepStatus ? takeDraft() : null;
+      var restored = draft && draft.version === r.version && draft.menu && Array.isArray(draft.menu.sections);
+      menu = prepare(restored ? draft.menu : r.menu); version = r.version; dirty = !!restored; open = {};
       setBusy(false);
-      if (!keepStatus) status("Change what you need, then press Save and publish.");
+      if (restored) status("Your unsaved changes are back. Check them, then press Save and publish.", "ok");
+      else if (draft) status("The menu was changed somewhere else while you were signed out, so your unsaved changes could not be kept. Please make them again.", "bad");
+      else if (!keepStatus) status("Change what you need, then press Save and publish.");
     }, function (e) {
       // After a save the page stays locked: what it shows is now out of
       // date, and saving it again would be refused as "changed elsewhere".
@@ -337,7 +371,7 @@
   $("save").addEventListener("click", function () { if (undoArmed) disarmUndo(); save(); });
   $("discard").addEventListener("click", function () {
     if (busy) return;
-    if (undoArmed) { disarmUndo(); reload(false); return; }
+    if (undoArmed) { disarmUndo(); dropDraft(); reload(false); return; }
     $("discard").textContent = "Undo all?"; $("discard").className = "warn";
     undoArmed = setTimeout(disarmUndo, 4000);
   });
@@ -348,7 +382,7 @@
   });
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  if (!LIVE) $("previewNote").hidden = false;
+  if (LIVE) $("signout").hidden = false; else $("previewNote").hidden = false;
   reload(false);
 })();
 </script>
