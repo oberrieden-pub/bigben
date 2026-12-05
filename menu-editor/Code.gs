@@ -19,7 +19,7 @@
 const REPO = "oberrieden-pub/bigben";
 const MENU_PATH = "src/data/menu.json";
 const WORKFLOW = "menu.yml";
-const MAX_CHARS = 60000; // GitHub's limit for a workflow's inputs is 65,535
+const MAX_BYTES = 60000; // as scripts/menu-apply.mjs; GitHub's limit for a workflow's inputs is 65,535
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile("Editor")
@@ -44,8 +44,12 @@ function checkSetup() {
 function loadMenu() {
   checkEditor_();
   const res = gh_("get", `/repos/${REPO}/contents/${MENU_PATH}?ref=main`);
-  if (res.getResponseCode() !== 200) {
-    throw new Error("Could not read the menu from the website (" + res.getResponseCode() + "). Try again in a minute.");
+  const code = res.getResponseCode();
+  if (code === 401 || code === 403 || code === 404) {
+    throw new Error("Could not read the menu: the website refused the publishing key (" + code + "). Please tell Dan.");
+  }
+  if (code !== 200) {
+    throw new Error("Could not read the menu from the website (" + code + "). Try again in a minute.");
   }
   const meta = JSON.parse(res.getContentText());
   const text = Utilities.newBlob(Utilities.base64Decode(meta.content.replace(/\s/g, ""))).getDataAsString("UTF-8");
@@ -59,11 +63,15 @@ function loadMenu() {
 function saveMenu(menu, version) {
   checkEditor_();
   const now = gh_("get", `/repos/${REPO}/contents/${MENU_PATH}?ref=main`);
-  if (now.getResponseCode() === 200 && JSON.parse(now.getContentText()).sha !== version) {
+  if (now.getResponseCode() !== 200) {
+    throw new Error("Not published: could not check the menu on the website (" + now.getResponseCode() + "). Your changes are still on this page. Try again in a minute.");
+  }
+  if (JSON.parse(now.getContentText()).sha !== version) {
     throw new Error("The menu was changed somewhere else since you opened this page. Note your changes, then reload the page and make them again.");
   }
   const json = JSON.stringify(menu);
-  if (json.length > MAX_CHARS) throw new Error("The menu is too long to publish. Remove a few items.");
+  // Counted in bytes, as the workflow's checker counts it: ä and é are two.
+  if (Utilities.newBlob(json).getBytes().length > MAX_BYTES) throw new Error("The menu is too long to publish. Remove a few items.");
   const sent = new Date(Date.now() - 5000).toISOString(); // a little slack for clock drift
   const res = gh_("post", `/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`,
     { ref: "main", inputs: { menu: json } });

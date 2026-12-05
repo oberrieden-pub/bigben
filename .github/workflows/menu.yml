@@ -19,7 +19,8 @@ permissions:
   contents: write
   actions: write
 
-# Saves run one at a time, in the order they were made.
+# Saves run one at a time. GitHub keeps only the newest waiting one, which is
+# fine: every save carries the whole menu, so the latest is the one wanted.
 concurrency:
   group: menu
   cancel-in-progress: false

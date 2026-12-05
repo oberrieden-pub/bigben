@@ -128,13 +128,17 @@
   function status(text, kind) { var s = $("status"); s.textContent = text; s.className = kind || ""; }
 
   // ---- state --------------------------------------------------------------
+  // Both languages as strings, whatever the file has (a hand edit may leave
+  // out an "en", which the website allows).
+  function txt(t) { t = t || {}; return { de: typeof t.de === "string" ? t.de : "", en: typeof t.en === "string" ? t.en : "" }; }
   function prepare(m) {
-    (m.sections || []).forEach(function (s) {
-      s.title = s.title || { de: "", en: "" };
+    m.sections = m.sections || [];
+    m.sections.forEach(function (s) {
+      s.title = txt(s.title);
       (s.items || (s.items = [])).forEach(function (it) {
         it._id = nextId++;
-        it.name = it.name || { de: "", en: "" };
-        it.note = it.note || { de: "", en: "" };
+        it.name = txt(it.name);
+        it.note = txt(it.note);
         if (typeof it.price !== "string") it.price = "";
         if (typeof it.available !== "boolean") it.available = true;
       });
@@ -251,8 +255,11 @@
       });
       out.sections.push(keep);
     });
+    var count = out.sections.reduce(function (n, s) { return n + s.items.length; }, 0);
     if (out.sections.length === 0) problems.push("The menu is empty.");
     else if (shown === 0) problems.push("Every item is switched off, so the menu would be empty.");
+    if (out.sections.length > 30) problems.push("The menu has more than 30 sections.");
+    if (count > 300) problems.push("The menu has more than 300 items.");
     return { menu: out, problems: problems };
   }
   function mark(i, j) {
@@ -281,6 +288,14 @@
     status("Sending the menu to the website…", "busy");
     call("saveMenu", [c.menu, version]).then(function (since) {
       var started = Date.now();
+      // Gives up after four minutes, also when the phone has lost its
+      // connection and every check fails.
+      function tooLong() {
+        if (Date.now() - started < 4 * 60 * 1000) return false;
+        status("This is taking longer than usual. Check the menu in a few minutes; if it has not changed, tell Dan.", "bad");
+        setBusy(false);
+        return true;
+      }
       (function poll() {
         call("publishStatus", [since]).then(function (s) {
           if (s === "done") {
@@ -293,12 +308,8 @@
             return setBusy(false);
           }
           status(s === "running" ? "Checking and saving the menu…" : "Sending the menu to the website…", "busy");
-          if (Date.now() - started > 4 * 60 * 1000) {
-            status("This is taking longer than usual. Check the menu in a few minutes; if it has not changed, tell Dan.", "bad");
-            return setBusy(false);
-          }
-          setTimeout(poll, 6000);
-        }, function () { setTimeout(poll, 10000); });
+          if (!tooLong()) setTimeout(poll, 6000);
+        }, function () { if (!tooLong()) setTimeout(poll, 10000); });
       })();
     }, function (e) {
       status(e.message, "bad");
@@ -313,12 +324,23 @@
       setBusy(false);
       if (!keepStatus) status("Change what you need, then press Save and publish.");
     }, function (e) {
-      status(e.message, "bad");
+      // After a save the page stays locked: what it shows is now out of
+      // date, and saving it again would be refused as "changed elsewhere".
+      if (keepStatus) status("Saved. To make more changes, close this page and open it again.", "ok");
+      else status(e.message, "bad");
     });
   }
 
-  $("save").addEventListener("click", save);
-  $("discard").addEventListener("click", function () { if (!busy) reload(false); });
+  // Undo throws away every change, so it takes a second tap, like Remove.
+  var undoArmed = null;
+  function disarmUndo() { clearTimeout(undoArmed); undoArmed = null; $("discard").textContent = "Undo changes"; $("discard").className = ""; }
+  $("save").addEventListener("click", function () { if (undoArmed) disarmUndo(); save(); });
+  $("discard").addEventListener("click", function () {
+    if (busy) return;
+    if (undoArmed) { disarmUndo(); reload(false); return; }
+    $("discard").textContent = "Undo all?"; $("discard").className = "warn";
+    undoArmed = setTimeout(disarmUndo, 4000);
+  });
   $("addSection").addEventListener("click", function () {
     menu.sections.push({ title: { de: "", en: "" }, items: [newItem()] });
     changed(); draw();
