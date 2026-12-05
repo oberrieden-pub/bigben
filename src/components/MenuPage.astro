@@ -1,0 +1,256 @@
+---
+/* The pub's menu, for the QR code on the tables: oberrieden.pub/menu in
+   English (the default, as for the site) and oberrieden.pub/menu/de in
+   German. src/pages/menu/index.astro and de.astro are one line each; this
+   is the page.
+
+   The menu itself lives in src/data/menu.json, not here. That is the one
+   place it is written, so the landlord's editing page can update it without
+   anyone touching the page: the editor writes the data, the site rebuilds,
+   and this lays it out. A short, fixed address for the same reason as
+   /review and /follow: the printed code never changes.
+
+   One language per page, with a switch to the other at the top, like the
+   site's own. Every name, note and title falls back to the other language
+   when it has none in this one, so nothing is ever blank; the fallback text
+   carries its own lang attribute.
+
+   Deliberately not built on Base.astro: someone at a table who has just
+   scanned a code wants the menu, not the site's navigation and photos. It
+   borrows the site's colours, two of its fonts, the flags and the Instagram
+   and Facebook marks; the one link at the bottom is to /follow, which suits
+   someone sitting in the pub better than the website does.
+
+   Rules for the data, checked below so that a bad edit fails the build
+   rather than publishing a broken menu (the live site then keeps the last
+   good one). scripts/menu-apply.mjs applies the same rules before anything
+   reaches main:
+   - every section has a title and every item a name, in German or English
+     or both
+   - price is text, as the landlord types it ("7.50", "ab 6.00"); empty means
+     no price is shown
+   - available: false takes an item off the page without deleting it, for
+     something sold out or out of season
+   - options are the types of one item (the kinds of pie), each with a name,
+     its own price and its own available. An item whose types are all off is
+     not shown. */
+import Flag from "./Flag.astro";
+import Icon from "./Icon.astro";
+import menu from "../data/menu.json";
+
+interface Props {
+  lang: "en" | "de";
+}
+const { lang } = Astro.props;
+const other = lang === "en" ? "de" : "en";
+
+type Text = { de?: string; en?: string };
+type Option = { name: Text; price?: string; available?: boolean };
+type Item = { name: Text; note?: Text; price?: string; available?: boolean; options?: Option[] };
+type Section = { title: Text; items: Item[] };
+
+// This page's language, else the other one: [text, the language it is in].
+const pick = (t?: Text): [string, "en" | "de"] => {
+  const mine = t?.[lang]?.trim();
+  return mine ? [mine, lang] : [t?.[other]?.trim() ?? "", other];
+};
+const has = (t?: Text) => pick(t)[0] !== "";
+
+const sections = (menu.sections as Section[]).map((s, i) => {
+  if (!has(s?.title)) throw new Error(`menu.json: section ${i + 1} has no title`);
+  if (!Array.isArray(s.items)) throw new Error(`menu.json: section "${pick(s.title)[0]}" has no items list`);
+  s.items.forEach((it, j) => {
+    if (!has(it?.name)) throw new Error(`menu.json: "${pick(s.title)[0]}" item ${j + 1} has no name`);
+    if (it.options !== undefined && !Array.isArray(it.options)) throw new Error(`menu.json: "${pick(it.name)[0]}" has options that are not a list`);
+    it.options?.forEach((o, k) => {
+      if (!has(o?.name)) throw new Error(`menu.json: "${pick(it.name)[0]}" type ${k + 1} has no name`);
+    });
+  });
+  const items = s.items
+    .filter((it) => it.available !== false)
+    .map((it) => ({ ...it, had: (it.options?.length ?? 0) > 0, options: (it.options ?? []).filter((o) => o.available !== false) }))
+    .filter((it) => !it.had || it.options.length > 0);
+  return { ...s, items };
+}).filter((s) => s.items.length > 0);
+if (sections.length === 0) throw new Error("menu.json: nothing to show");
+
+const priced = sections.some((s) => s.items.some((it) => it.price?.trim() || it.options.some((o) => o.price?.trim())));
+
+// The lang attribute for text that fell back to the other language.
+const as = (l: string) => (l === lang ? undefined : l === "de" ? "de-CH" : "en");
+
+const copy = {
+  en: {
+    title: "Big Ben Pub · Menu",
+    heading: "Menu",
+    prices: "Prices in CHF",
+    terms: "Subject to availability and change.",
+    follow: "Follow us",
+    switchTo: "Deutsch",
+    switchHref: "/menu/de.html",
+  },
+  de: {
+    title: "Big Ben Pub · Karte",
+    heading: "Karte",
+    prices: "Preise in CHF",
+    terms: "Je nach Verfügbarkeit, Änderungen vorbehalten.",
+    follow: "Folgen Sie uns",
+    switchTo: "English",
+    switchHref: "/menu.html",
+  },
+}[lang];
+---
+
+<html lang={lang === "de" ? "de-CH" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{copy.title}</title>
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      @font-face {
+        font-family: "Bitter";
+        src: url("/fonts/bitter-700-latin.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Cabin";
+        src: url("/fonts/cabin-600-latin.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+      /* A menu card: maroon type on the site's light paper, so it reads in a
+         dim pub without lighting up the table. On a wide screen the card
+         sits on maroon, like the page of a menu on the bar. */
+      body {
+        margin: 0;
+        background: #531c23;
+        color: #531c23;
+        font: 16px/1.5 system-ui, Arial, sans-serif;
+      }
+      .card {
+        max-width: 560px;
+        min-height: 100vh;
+        margin: 0 auto;
+        background: #fbf7f0;
+        box-sizing: border-box;
+        padding-bottom: 32px;
+      }
+      .bar {
+        margin: 0;
+        padding: 12px 20px;
+        background: #531c23;
+        color: #ddba7a;
+        font: 600 13px/1.4 Cabin, system-ui, sans-serif;
+        letter-spacing: .2em;
+        text-align: center;
+        border-bottom: 1px solid #fbf7f0;
+      }
+      header { padding: 24px 20px 4px; text-align: center }
+      h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
+      /* The other language, as a chip under the heading. */
+      .lang {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 12px;
+        padding: 6px 14px;
+        border: 1px solid #d9c9ae;
+        border-radius: 999px;
+        color: #531c23;
+        font: 600 15px/1.3 Cabin, system-ui, sans-serif;
+        text-decoration: none;
+      }
+      .lang :global(.flag) { width: 18px; height: 18px; flex: none; clip-path: circle(50%) }
+      main { padding: 0 20px }
+
+      section { margin-top: 28px }
+      h2 {
+        margin: 0 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #531c23;
+        font: 700 22px/1.25 Bitter, Georgia, serif;
+      }
+      ul { list-style: none; margin: 0; padding: 0 }
+      li { padding: 9px 0; border-bottom: 1px solid #e8dcc8 }
+      li:last-child { border-bottom: 0 }
+      /* Name and price on one line, a dotted leader between them when there
+         is a price. */
+      .line { display: flex; align-items: baseline; gap: 8px }
+      .name { font: 600 18px/1.3 Cabin, system-ui, sans-serif }
+      .dots { flex: 1; border-bottom: 2px dotted #c9b79c; transform: translateY(-4px) }
+      .price { font: 600 17px/1.3 Cabin, system-ui, sans-serif; white-space: nowrap }
+      .note { display: block; font-size: 14px; color: #6e5440 }
+      /* The types of one item, indented under it with their own prices. */
+      .types { margin: 6px 0 0 14px; padding-left: 12px; border-left: 2px solid #e8dcc8 }
+      .types li { padding: 4px 0; border: 0 }
+      .types .name { font-size: 16px }
+      .types .price { font-size: 15px }
+
+      footer { padding: 28px 20px 0; text-align: center; font-size: 13px; color: #6e5440 }
+      footer p { margin: 0 0 4px }
+      .site { margin-top: 18px; font: 600 16px/1.3 Cabin, system-ui, sans-serif }
+      .site a { display: inline-flex; align-items: center; gap: 8px; color: #531c23 }
+      .site :global(.icon) { width: 20px; height: 20px; flex: none }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <p class="bar">BIG BEN PUB · OBERRIEDEN DORF</p>
+      <header>
+        <h1>{copy.heading}</h1>
+        <a class="lang" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
+      </header>
+      <main>
+        {sections.map((s) => {
+          const [title, tl] = pick(s.title);
+          return (
+            <section>
+              <h2 lang={as(tl)}>{title}</h2>
+              <ul>
+                {s.items.map((it) => {
+                  const [name, nl] = pick(it.name);
+                  const [note, ol] = pick(it.note);
+                  return (
+                    <li>
+                      <div class="line">
+                        <span class="name" lang={as(nl)}>{name}</span>
+                        {it.price?.trim() && <span class="dots" aria-hidden="true" />}
+                        {it.price?.trim() && <span class="price">{it.price.trim()}</span>}
+                      </div>
+                      {note && <span class="note" lang={as(ol)}>{note}</span>}
+                      {it.options.length > 0 && (
+                        <ul class="types">
+                          {it.options.map((o) => {
+                            const [oname, onl] = pick(o.name);
+                            return (
+                              <li>
+                                <div class="line">
+                                  <span class="name" lang={as(onl)}>{oname}</span>
+                                  {o.price?.trim() && <span class="dots" aria-hidden="true" />}
+                                  {o.price?.trim() && <span class="price">{o.price.trim()}</span>}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </main>
+      <footer>
+        {priced && <p>{copy.prices}</p>}
+        <p>{copy.terms}</p>
+        <p class="site"><a href="/follow.html"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
+      </footer>
+    </div>
+  </body>
+</html>

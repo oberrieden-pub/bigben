@@ -32,7 +32,7 @@
   .sec { margin:16px 0; border:1px solid var(--line); border-radius:12px; background:#fff; overflow:hidden }
   .sec-head { background:var(--maroon); padding:10px; display:grid; gap:6px }
   .sec-head input { background:var(--paper) }
-  .sec-head .title-de { font:700 18px/1.2 Georgia, serif }
+  .sec-head .title-main { font:700 18px/1.2 Georgia, serif }
   .tools { display:flex; gap:6px; justify-content:flex-end }
   .sec-head .tools button { background:transparent; color:var(--gold); border-color:rgba(221,186,122,.5) }
 
@@ -42,7 +42,7 @@
 
   ul { list-style:none; margin:0; padding:0 }
   .item { padding:10px; border-bottom:1px solid var(--line) }
-  .item.off .name-de, .item.off .price { color:#9b8d7d; text-decoration:line-through }
+  .item.off .name-main, .item.off .price { color:#9b8d7d; text-decoration:line-through }
   .row1 { display:grid; grid-template-columns:1fr 92px; gap:6px }
   .price { text-align:right }
   .row2 { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap }
@@ -164,8 +164,13 @@
   function status(text, kind) { var s = $("status"); s.textContent = text; s.className = kind || ""; }
 
   // ---- state --------------------------------------------------------------
+  // A name in English, else German: for labels and messages.
+  function label(t) { return t.en.trim() || t.de.trim(); }
+  // What an empty English field shows: the German that guests will see
+  // there instead, so an item named only in German does not look nameless.
+  function hint(t, fallback) { return t.de.trim() ? t.de.trim() + " (as German)" : fallback; }
   // Both languages as strings, whatever the file has (a hand edit may leave
-  // out an "en", which the website allows).
+  // out one of them, which the website allows).
   function txt(t) { t = t || {}; return { de: typeof t.de === "string" ? t.de : "", en: typeof t.en === "string" ? t.en : "" }; }
   function prepare(m) {
     m.sections = m.sections || [];
@@ -236,18 +241,18 @@
     ];
   }
 
-  // One type of an item: German name, price, switch; English under More.
+  // One type of an item: English name, price, switch; German under More.
   function drawType(it, o, k) {
     var li = el("li", { className: "type" + (o.available ? "" : " off") });
     var details = el("div", { className: "details" }, [
-      el("label", { text: "English name (leave empty if the same)" }), field(o.name, "en", { placeholder: "English name", label: "English name of the type", max: 80 }),
+      el("label", { text: "German name (leave empty if the same)" }), field(o.name, "de", { placeholder: "German name", label: "German name of the type", max: 80 }),
     ]);
-    var name = o.name.de || "this type";
+    var name = label(o.name) || "this type";
     li.appendChild(el("div", { className: "row1" }, [
-      field(o.name, "de", { placeholder: "Type (German)", label: "Type in German", cls: "type-name", max: 80 }),
+      field(o.name, "en", { placeholder: hint(o.name, "Type"), label: "Type", cls: "type-name", max: 80 }),
       field(o, "price", { placeholder: "Price", label: "Price in CHF", cls: "price", max: 20, decimal: true }),
     ]));
-    li.appendChild(el("div", { className: "row2" }, [onSwitch(o, li, o.name.de || "new type"), el("span", { className: "spacer" }), moreButton(o._id, details)]
+    li.appendChild(el("div", { className: "row2" }, [onSwitch(o, li, label(o.name) || "new type"), el("span", { className: "spacer" }), moreButton(o._id, details)]
       .concat(moveButtons(it.options, k, name))
       .concat([removeButton("Remove " + name, name, function () { it.options.splice(k, 1); changed(); draw(); })])));
     li.appendChild(details);
@@ -264,9 +269,9 @@
   function drawItem(sec, it, i) {
     var li = el("li", { className: "item" + (it.available ? "" : " off"), "data-id": it._id });
     var details = el("div", { className: "details" }, [
-      el("label", { text: "English name (leave empty if the same)" }), field(it.name, "en", { placeholder: "English name", label: "English name", max: 80 }),
+      el("label", { text: "German name (leave empty if the same)" }), field(it.name, "de", { placeholder: "German name", label: "German name", max: 80 }),
+      el("label", { text: "Note, e.g. “with fries”" }), field(it.note, "en", { placeholder: "Note", label: "Note in English", max: 200 }),
       el("label", { text: "Note in German, e.g. “mit Pommes”" }), field(it.note, "de", { placeholder: "Note (German)", label: "Note in German", max: 200 }),
-      el("label", { text: "Note in English" }), field(it.note, "en", { placeholder: "Note (English)", label: "Note in English", max: 200 }),
     ]);
     // Types are offered under More until there is one; then they show.
     if (it.options.length === 0) {
@@ -274,12 +279,12 @@
       details.appendChild(addTypeButton(it));
     }
     var more = moreButton(it._id, details);
-    var name = it.name.de || "this item";
+    var name = label(it.name) || "this item";
     li.appendChild(el("div", { className: "row1" }, [
-      field(it.name, "de", { placeholder: "Name (German)", label: "Name in German", cls: "name-de", max: 80 }),
+      field(it.name, "en", { placeholder: hint(it.name, "Name"), label: "Name", cls: "name-main", max: 80 }),
       field(it, "price", { placeholder: "Price", label: "Price in CHF", cls: "price", max: 20, decimal: true }),
     ]));
-    li.appendChild(el("div", { className: "row2" }, [onSwitch(it, li, it.name.de || "new item"), el("span", { className: "spacer" }), more]
+    li.appendChild(el("div", { className: "row2" }, [onSwitch(it, li, label(it.name) || "new item"), el("span", { className: "spacer" }), more]
       .concat(moveButtons(sec.items, i, name))
       .concat([removeButton("Remove " + name, name, function () { sec.items.splice(i, 1); changed(); draw(); })])));
     li.appendChild(details);
@@ -293,10 +298,10 @@
   }
 
   function drawSection(sec, i) {
-    var name = sec.title.de || "this section";
+    var name = label(sec.title) || "this section";
     var head = el("div", { className: "sec-head" }, [
-      field(sec.title, "de", { placeholder: "Section name (German)", label: "Section name in German", cls: "title-de", max: 60 }),
-      field(sec.title, "en", { placeholder: "Section name (English, optional)", label: "Section name in English", max: 60 }),
+      field(sec.title, "en", { placeholder: hint(sec.title, "Section name"), label: "Section name", cls: "title-main", max: 60 }),
+      field(sec.title, "de", { placeholder: "Section name in German (if different)", label: "Section name in German", max: 60 }),
       el("div", { className: "tools" }, [
         el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(menu.sections, i, -1); } } }),
         el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === menu.sections.length - 1, on: { click: function () { move(menu.sections, i, 1); } } }),
@@ -308,7 +313,7 @@
     var add = el("button", { type: "button", className: "add", text: "+ Add an item" });
     add.addEventListener("click", function () {
       var it = newItem(); sec.items.push(it); changed(); draw();
-      var inputs = document.querySelectorAll(".sec")[i].querySelectorAll(".name-de");
+      var inputs = document.querySelectorAll(".sec")[i].querySelectorAll(".name-main");
       inputs[inputs.length - 1].focus();
     });
     return el("section", { className: "sec" }, [head, ul, add]);
@@ -333,18 +338,18 @@
     menu.sections.forEach(function (s, i) {
       var items = s.items.filter(function (it) { return !blank(it); });
       if (!s.title.de.trim() && items.length === 0 && !s.title.en.trim()) return; // an empty new section: drop it
-      if (!s.title.de.trim()) { problems.push("A section has no German name."); mark(i, -1); }
+      if (!label(s.title)) { problems.push("A section has no name."); mark(i, -1); }
       var keep = { title: { de: s.title.de.trim(), en: s.title.en.trim() }, items: [] };
       s.items.forEach(function (it, j) {
         if (blank(it)) return;
-        if (!it.name.de.trim()) { problems.push("An item in “" + (s.title.de || "a section") + "” has no German name."); mark(i, j); }
+        if (!label(it.name)) { problems.push("An item in “" + (label(s.title) || "a section") + "” has no name."); mark(i, j); }
         var types = [];
         it.options.forEach(function (o, k) {
           if (blankType(o)) return; // an empty new type: drop it
-          if (!o.name.de.trim()) { problems.push("A type of “" + (it.name.de || "an item") + "” has no German name."); mark(i, j, k); }
+          if (!label(o.name)) { problems.push("A type of “" + (label(it.name) || "an item") + "” has no name."); mark(i, j, k); }
           types.push({ name: { de: o.name.de.trim(), en: o.name.en.trim() }, price: o.price.trim(), available: o.available });
         });
-        if (types.length > 20) problems.push("“" + it.name.de + "” has more than 20 types.");
+        if (types.length > 20) problems.push("“" + label(it.name) + "” has more than 20 types.");
         // An item whose types are all switched off is not shown.
         if (it.available && (types.length === 0 || types.some(function (t) { return t.available; }))) shown++;
         lines += 1 + types.length;
@@ -360,13 +365,13 @@
     if (lines > 300) problems.push("The menu has more than 300 items and types.");
     return { menu: out, problems: problems };
   }
-  // Highlights a missing German name: a section's (j < 0), an item's, or
+  // Highlights a missing name: a section's (j < 0), an item's, or
   // the k-th type of an item.
   function mark(i, j, k) {
     var sec = document.querySelectorAll(".sec")[i];
     if (!sec) return;
     var item = j < 0 ? null : sec.querySelectorAll(".item")[j];
-    var target = !item ? sec.querySelector(".title-de") : k === undefined ? item.querySelector(".name-de") : item.querySelectorAll(".type-name")[k];
+    var target = !item ? sec.querySelector(".title-main") : k === undefined ? item.querySelector(".name-main") : item.querySelectorAll(".type-name")[k];
     if (target) target.classList.add("missing");
   }
 
@@ -449,7 +454,7 @@
   $("addSection").addEventListener("click", function () {
     menu.sections.push({ title: { de: "", en: "" }, items: [newItem()] });
     changed(); draw();
-    var titles = document.querySelectorAll(".title-de"); titles[titles.length - 1].focus();
+    var titles = document.querySelectorAll(".title-main"); titles[titles.length - 1].focus();
   });
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 

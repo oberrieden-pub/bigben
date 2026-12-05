@@ -6,7 +6,7 @@
  * command). Exits non-zero, writing nothing, if the menu is malformed: the
  * live menu then stays as it was.
  *
- * The rules match what src/pages/menu/index.astro needs to build. Anything
+ * The rules match what src/components/MenuPage.astro needs to build. Anything
  * this lets through must build, or a later, unrelated push would fail on a
  * bad menu sitting in main. So the checks here are the stricter of the two.
  *
@@ -40,7 +40,8 @@ function text(v, max, what, required) {
   if (v !== undefined && (typeof v !== "object" || v === null || Array.isArray(v))) fail(`${what} is malformed`);
   const de = clean(v?.de, max, what + " (German)");
   const en = clean(v?.en, max, what + " (English)");
-  if (required && !de) fail(`${what} has no German`);
+  // One language is enough: each menu page falls back to the other.
+  if (required && !de && !en) fail(`${what} has neither German nor English`);
   return { de, en };
 }
 
@@ -62,10 +63,10 @@ let count = 0, shown = 0;
 const sections = menu.sections.map((s, i) => {
   if (!s || typeof s !== "object") fail(`section ${i + 1} is malformed`);
   const title = text(s.title, LIMITS.title, `section ${i + 1} title`, true);
-  if (!Array.isArray(s.items)) fail(`"${title.de}" has no list of items`);
+  if (!Array.isArray(s.items)) fail(`"${title.de || title.en}" has no list of items`);
   const items = s.items.map((it, j) => {
-    if (!it || typeof it !== "object") fail(`"${title.de}" item ${j + 1} is malformed`);
-    const where = `"${title.de}" item ${j + 1}`;
+    if (!it || typeof it !== "object") fail(`"${title.de || title.en}" item ${j + 1} is malformed`);
+    const where = `"${title.de || title.en}" item ${j + 1}`;
     const item = {
       name: text(it.name, LIMITS.name, where + " name", true),
       note: text(it.note, LIMITS.note, where + " note", false),

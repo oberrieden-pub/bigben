@@ -416,7 +416,8 @@ code before handing it over.
 
 ## The menu is edited by the landlord
 
-`oberrieden.pub/menu` is laid out by `src/pages/menu/index.astro` from
+`oberrieden.pub/menu` (English, the default) and `/menu/de` are laid out by
+`src/components/MenuPage.astro` from
 `src/data/menu.json`, and that file is normally written by the landlord's
 editing page (`menu-editor/`, a Cloudflare Worker behind Cloudflare Access) through the
 "Update the menu" workflow (`.github/workflows/menu.yml`). Commits titled
