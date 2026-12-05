@@ -388,13 +388,14 @@ anywhere else, the privacy page has to change in the same commit.
 
 `banner-large.*` (two strips on A4 landscape), `banner.*` (two A4 portrait
 pages, three German strips then three English) and
-`qr-cards.*` (eight small cards of the codes alone) are all build outputs.
+`qr-cards.*` and `menu-cards.*` (sheets of small code cards) are all build outputs.
 Edit the generators, never the artefacts:
 
-    tk node print/make-banner.cjs                # all three .html
+    tk node print/make-banner.cjs                # all four .html
     py -3.12 print/make-banner-pdf.py            # banner.pdf
     py -3.12 print/make-banner-pdf.py banner-large   # banner-large.pdf
     py -3.12 print/make-banner-pdf.py qr-cards   # qr-cards.pdf
+    py -3.12 print/make-banner-pdf.py menu-cards # menu-cards.pdf
     tk node print/make-banner-pptx.cjs           # both .pptx and the QR PNGs
 
 Nothing to install: the Node scripts use the machine's global `qrcode` and
@@ -412,6 +413,36 @@ link has changed three times and the poster has never needed reprinting.
 `/follow` offers both social accounts; `/instagram` stays as a straight
 redirect for anything printed before `/follow` existed. Decode any regenerated
 code before handing it over.
+
+## The menu is edited by the landlord
+
+`oberrieden.pub/menu` is laid out by `src/pages/menu/index.astro` from
+`src/data/menu.json`, and that file is normally written by the landlord's
+editing page (`menu-editor/`, a Cloudflare Worker behind Cloudflare Access) through the
+"Update the menu" workflow (`.github/workflows/menu.yml`). Commits titled
+"Menu: updated from the editing page" by `github-actions[bot]` are his
+saves: pull before working, and do not "tidy" them away.
+
+- Editing `menu.json` by hand is fine; the editor reads it fresh each time.
+  Keep the layout `scripts/menu-apply.mjs` writes, so his next save shows
+  only his changes.
+- `scripts/menu-apply.mjs` and the page's own checks must agree. Anything
+  the script lets into `main` has to build, or an unrelated later push
+  fails on a bad menu. Change both together.
+- The table cards (`print/menu-cards.*`) point at `/menu`, never at the
+  editor or at GitHub, so how the menu is edited can change without a
+  reprint.
+- The menu has prices; the main page's "Bar and snacks" list does not.
+  That is deliberate: the list is a summary that never needs updating.
+- The Worker serves `menu-editor/Editor.html` from main on every visit, so
+  merging a change to it puts it on the landlord's phone at once. Try it in
+  preview mode first (`menu-editor/README.md`), and keep `data-api=""` on
+  its `<html>` tag. Only `worker.js` changes need pasting into Cloudflare.
+- Who may edit is the Cloudflare Access policy, nowhere else. Do not add a
+  second list of editors to the code.
+
+`menu-editor/README.md` has the setup, who can edit, the keys, and what to
+do when a save fails.
 
 ## Verifying your work
 

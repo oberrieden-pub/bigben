@@ -71,7 +71,7 @@ committed build output.
 
 ### Custom domain
 
-`oberrieden.pub`, registered at Cloudflare, which also runs the DNS. Records, all **DNS only (grey cloud)**:
+`oberrieden.pub`, registered at Cloudflare, which also runs the DNS. Records, all **DNS only (grey cloud)** except `edit`:
 
 | Type | Name | Value |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ committed build output.
 | AAAA | `@` | `2606:50c0:8000::153` through `8003::153` |
 | CNAME | `www` | `thrd-gh.github.io` — stale, see below |
 | MX + TXT | `@` | Cloudflare Email Routing, added by its own onboarding |
+| Worker | `edit` | The menu editing page (`menu-editor/`). Added by Cloudflare for the Worker's custom domain, and **proxied**, which it has to be: Access and the Worker only work through Cloudflare. It is a separate name, so the grey-cloud rule below still holds for the site. |
 
 **The grey cloud matters.** A proxied record stops GitHub issuing its TLS certificate, and
 Cloudflare's Flexible SSL mode would cause a redirect loop.

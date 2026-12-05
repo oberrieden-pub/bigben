@@ -15,10 +15,11 @@ Keep them in step. All of them are generated, with nothing installed in the
 repo: the two Node scripts use the machine's global `qrcode` and `pptxgenjs`,
 and the PDF script is standard-library Python driving headless Chrome.
 
-    tk node print/make-banner.cjs        # banner, banner-large and qr-cards .html
+    tk node print/make-banner.cjs        # all four sheets as .html
     py -3.12 print/make-banner-pdf.py    # banner.pdf, from banner.html
     py -3.12 print/make-banner-pdf.py banner-large   # banner-large.pdf
     py -3.12 print/make-banner-pdf.py qr-cards       # qr-cards.pdf
+    py -3.12 print/make-banner-pdf.py menu-cards     # menu-cards.pdf
     tk node print/make-banner-pptx.cjs   # both .pptx and the two QR PNGs
 
 ## The small cards
@@ -28,6 +29,11 @@ and the PDF script is standard-library Python driving headless Chrome.
 two codes as the banner, at 30 mm, and nothing else. The captions carry both
 languages, so one sheet serves every table. Like the banner, each card has its
 own maroon border and there are no printed cut lines; cut in the 6 mm gaps.
+
+`menu-cards.pdf` (and `.html`) is the same sheet for the tables with one
+code, for `https://oberrieden.pub/menu`, at 34 mm and captioned "Karte · Menu".
+The menu itself is edited by the landlord (`menu-editor/`), so the code
+never changes.
 
 The card is written once in `qr-cards.template.html`, between `<!-- card -->`
 and `<!-- /card -->`; `make-banner.cjs` repeats it eight times. Print it the
