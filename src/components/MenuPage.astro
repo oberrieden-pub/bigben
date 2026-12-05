@@ -11,7 +11,9 @@
    /review and /follow: the printed code never changes.
 
    One language per page, with the switch to the other where the site has
-   it: a flag chip at the right of the maroon top bar. Every name, note and title falls back to the other language
+   it: a flag chip at the right of the maroon top bar. Opposite it, at the
+   left, a small A and a large A set the text size, which the browser
+   remembers. Every name, note and title falls back to the other language
    when it has none in this one, so nothing is ever blank; the fallback text
    carries its own lang attribute.
 
@@ -88,6 +90,9 @@ const copy = {
     follow: "Follow us",
     switchTo: "Deutsch",
     switchHref: "/menu/de",
+    size: "Text size",
+    smaller: "Smaller text",
+    larger: "Larger text",
   },
   de: {
     title: "Big Ben Pub · Karte",
@@ -97,8 +102,17 @@ const copy = {
     follow: "Folgen Sie uns",
     switchTo: "English",
     switchHref: "/menu",
+    size: "Schriftgrösse",
+    smaller: "Kleinere Schrift",
+    larger: "Grössere Schrift",
   },
 }[lang];
+
+// Text sizes the A buttons step through, as a zoom on the menu itself; 1 is
+// the page as designed. The choice is kept in the browser, so it holds
+// across visits and when switching language.
+const sizes = [0.9, 1, 1.2, 1.4, 1.6];
+const sizeKey = "bigben-menu-size";
 ---
 
 <html lang={lang === "de" ? "de-CH" : "en"}>
@@ -109,6 +123,13 @@ const copy = {
     <title>{copy.title}</title>
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline define:vars={{ sizes, sizeKey }}>
+      // Before the first paint, so a chosen size never flashes the default.
+      try {
+        const z = Number(localStorage.getItem(sizeKey));
+        if (sizes.includes(z)) document.documentElement.style.setProperty("--menu-zoom", String(z));
+      } catch {}
+    </script>
     <style>
       @font-face {
         font-family: "Bitter";
@@ -171,6 +192,8 @@ const copy = {
         color: #ddba7a;
       }
       .chip {
+        grid-column: 3;
+        grid-row: 1;
         justify-self: end;
         display: inline-flex;
         align-items: center;
@@ -191,6 +214,35 @@ const copy = {
       @media (max-width: 700px) {
         .chip { padding: 11px 14px }
       }
+      /* Text size, for anyone who finds the card hard to read in a dim pub:
+         a small A and a large A, as in reader apps, in a chip like the
+         language one and opposite it, so it is always to hand and never
+         covers a price. It zooms the menu, not the bar. Hidden until the
+         script below wires it up, so it never shows as a dead control. */
+      .size {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        display: inline-flex;
+        background: #5e2129;
+        border: 1px solid #7a343d;
+        border-radius: 4px;
+      }
+      .size[hidden] { display: none }
+      .size button {
+        min-width: 44px;
+        min-height: 42px;
+        padding: 0 10px;
+        border: 0;
+        background: none;
+        color: #f0e8dc;
+        font: 600 13px/1 Geist, system-ui, Arial, sans-serif;
+        cursor: pointer;
+      }
+      .size button + button { border-left: 1px solid #7a343d; font-size: 20px }
+      .size button:hover:not(:disabled) { color: #ddba7a }
+      .size button:disabled { opacity: .35; cursor: default }
+      .text { zoom: var(--menu-zoom, 1) }
       header { padding: 28px 20px 8px; text-align: center }
       h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
       main { padding: 0 20px }
@@ -228,9 +280,14 @@ const copy = {
   <body>
     <div class="card">
       <div class="topbar">
+        <div class="size" role="group" aria-label={copy.size} hidden>
+          <button type="button" aria-label={copy.smaller} title={copy.smaller}>A</button>
+          <button type="button" aria-label={copy.larger} title={copy.larger}>A</button>
+        </div>
         <span class="topmark">Big Ben<br />Pub</span>
         <a class="chip" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
       </div>
+      <div class="text">
       <header>
         <h1>{copy.heading}</h1>
       </header>
@@ -281,6 +338,37 @@ const copy = {
         <p>{copy.terms}</p>
         <p class="site"><a href="/follow"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
       </footer>
+      </div>
     </div>
+    <script is:inline define:vars={{ sizes, sizeKey }}>
+      const box = document.querySelector(".size");
+      const [down, up] = box.querySelectorAll("button");
+      const root = document.documentElement.style;
+      let i = Math.max(0, sizes.indexOf(Number(root.getPropertyValue("--menu-zoom") || 1)));
+      const show = () => {
+        down.disabled = i === 0;
+        up.disabled = i === sizes.length - 1;
+      };
+      const step = (by) => {
+        const next = Math.min(sizes.length - 1, Math.max(0, i + by));
+        if (next === i) return;
+        // Keep the line being read where it is: the menu grows or shrinks
+        // around it rather than sliding away under the reader's eye.
+        const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+        const anchor = [...document.querySelectorAll(".text h1, .text h2, .text li")].find((el) => el.getBoundingClientRect().bottom > bar);
+        const before = anchor?.getBoundingClientRect().top;
+        i = next;
+        root.setProperty("--menu-zoom", String(sizes[i]));
+        if (anchor && window.scrollY > 0) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+        try {
+          localStorage.setItem(sizeKey, String(sizes[i]));
+        } catch {}
+        show();
+      };
+      down.addEventListener("click", () => step(-1));
+      up.addEventListener("click", () => step(1));
+      show();
+      box.hidden = false;
+    </script>
   </body>
 </html>
