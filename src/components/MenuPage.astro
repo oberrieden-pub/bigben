@@ -12,7 +12,7 @@
 
    One language per page, with the switch to the other where the site has
    it: a flag chip at the right of the maroon top bar. Opposite it, at the
-   left, a small A and a large A set the text size, which the browser
+   left, A− and A+ set the text size, which the browser
    remembers. Every name, note and title falls back to the other language
    when it has none in this one, so nothing is ever blank; the fallback text
    carries its own lang attribute.
@@ -151,7 +151,9 @@ const sizeKey = "bigben-menu-size";
       }
       /* A menu card: maroon type on the site's light paper, so it reads in a
          dim pub without lighting up the table. On a wide screen the card
-         sits on maroon, like the page of a menu on the bar. */
+         sits on maroon, like the page of a menu on the bar, and it ends
+         where the menu does: no screen-high stretch of empty paper below
+         a short menu or on a tall screen. */
       body {
         margin: 0;
         background: #531c23;
@@ -160,7 +162,6 @@ const sizeKey = "bigben-menu-size";
       }
       .card {
         max-width: 560px;
-        min-height: 100vh;
         margin: 0 auto;
         background: #fbf7f0;
         box-sizing: border-box;
@@ -215,7 +216,8 @@ const sizeKey = "bigben-menu-size";
         .chip { padding: 11px 14px }
       }
       /* Text size, for anyone who finds the card hard to read in a dim pub:
-         a small A and a large A, as in reader apps, in a chip like the
+         a small A and a large A, as in reader apps, with a minus and a plus
+         so what they do is plain at a glance, in a chip like the
          language one and opposite it, so it is always to hand and never
          covers a price. It zooms the menu, not the bar. Hidden until the
          script below wires it up, so it never shows as a dead control. */
@@ -232,7 +234,7 @@ const sizeKey = "bigben-menu-size";
       .size button {
         min-width: 44px;
         min-height: 42px;
-        padding: 0 10px;
+        padding: 0 8px;
         border: 0;
         background: none;
         color: #f0e8dc;
@@ -240,6 +242,12 @@ const sizeKey = "bigben-menu-size";
         cursor: pointer;
       }
       .size button + button { border-left: 1px solid #7a343d; font-size: 20px }
+      /* Each sign raised so its middle lines up with the middle of its A
+         (measured in Geist 600: the + sits on the baseline, so it needs
+         lifting to the large A's middle; the − is already near the small
+         A's). */
+      .size .sign { margin-left: 2px; font-size: 14px; vertical-align: .5px }
+      .size button + button .sign { vertical-align: 3.5px }
       .size button:hover:not(:disabled) { color: #ddba7a }
       .size button:disabled { opacity: .35; cursor: default }
       .text { zoom: var(--menu-zoom, 1) }
@@ -281,8 +289,8 @@ const sizeKey = "bigben-menu-size";
     <div class="card">
       <div class="topbar">
         <div class="size" role="group" aria-label={copy.size} hidden>
-          <button type="button" aria-label={copy.smaller} title={copy.smaller}>A</button>
-          <button type="button" aria-label={copy.larger} title={copy.larger}>A</button>
+          <button type="button" aria-label={copy.smaller} title={copy.smaller}><span>A</span><span class="sign" aria-hidden="true">−</span></button>
+          <button type="button" aria-label={copy.larger} title={copy.larger}><span>A</span><span class="sign" aria-hidden="true">+</span></button>
         </div>
         <span class="topmark">Big Ben<br />Pub</span>
         <a class="chip" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
