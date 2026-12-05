@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Big Ben Menu</title>
 <!--
   The landlord's menu editing page. The Worker (worker.js) serves this file
@@ -74,7 +75,7 @@
 <body>
 <div class="bar"><span>Big Ben Menu</span><span><a href="https://oberrieden.pub/menu" target="_blank" rel="noopener">See the menu ↗</a><a id="signout" href="/cdn-cgi/access/logout" hidden>Sign out</a></span></div>
 <div class="wrap">
-  <div id="previewNote" class="preview" hidden>Preview only: this copy is not connected to the website, and nothing is saved.</div>
+  <div id="previewNote" class="preview" hidden>Demo only: this copy is not connected to the website. Try anything; nothing is published.</div>
   <div id="status" role="status" aria-live="polite">Loading the menu…</div>
   <main id="sections"></main>
   <button id="addSection" type="button" hidden>+ Add a section</button>
@@ -144,17 +145,27 @@
     try { var d = JSON.parse(localStorage.getItem(DRAFT) || "null"); localStorage.removeItem(DRAFT); return d; } catch (e) { return null; }
   }
   function dropDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
+  // Preview and demo mode. The menu comes from a <script id="preview-menu">
+  // in the page when there is one (the online demo at /menu-demo, made by
+  // scripts/menu-demo.mjs), else from the repository's own menu.json (tk
+  // serve). A "save" is kept in memory, so the changes stay on screen
+  // afterwards, as they would after a real save; a reload starts afresh.
   var preview = {
     t: 0,
+    saved: null,
     loadMenu: function () {
+      var copy = function (m) { return { menu: JSON.parse(JSON.stringify(m)), version: "preview" }; };
+      if (preview.saved) return Promise.resolve(copy(preview.saved));
+      var inline = document.getElementById("preview-menu");
+      if (inline) return Promise.resolve(copy(JSON.parse(inline.textContent)));
       return fetch("../src/data/menu.json", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("Preview: could not read ../src/data/menu.json");
         return r.json();
-      }).then(function (m) { return { menu: m, version: "preview" }; });
+      }).then(copy);
     },
     // Keeps what would have been sent, so a test can run it through the
     // website's own checker (scripts/menu-apply.mjs).
-    saveMenu: function (m) { window.previewSent = m; preview.t = Date.now(); return Promise.resolve(new Date().toISOString()); },
+    saveMenu: function (m) { window.previewSent = m; preview.saved = m; preview.t = Date.now(); return Promise.resolve(new Date().toISOString()); },
     publishStatus: function () {
       var s = (Date.now() - preview.t) / 1000;
       return Promise.resolve(s < 3 ? "waiting" : s < 7 ? "running" : "done");
@@ -405,7 +416,8 @@
       (function poll() {
         call("publishStatus", [since]).then(function (s) {
           if (s === "done") {
-            status("Saved. The website shows the new menu in about two minutes.", "ok");
+            status(LIVE ? "Saved. The website shows the new menu in about two minutes."
+              : "Saved. (Demo: in the real one, the website shows the new menu in about two minutes.)", "ok");
             dirty = false; dropDraft();
             return reload(true);
           }
