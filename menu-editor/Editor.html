@@ -51,6 +51,12 @@
   .switch input { width:22px; height:22px; accent-color:var(--maroon) }
   .details { display:grid; gap:6px; margin-top:8px; padding:8px; background:var(--paper); border-radius:8px }
   .details label { font-size:13px; color:var(--tan) }
+  /* The types of one item (the kinds of pie), indented under it. */
+  .types { margin:10px 0 0 4px; padding-left:10px; border-left:3px solid var(--line) }
+  .type { padding:8px 0; border-bottom:1px dashed var(--line) }
+  .type:last-child { border-bottom:0 }
+  .type.off .type-name, .type.off .price { color:#9b8d7d; text-decoration:line-through }
+  .add-type { justify-self:start; margin-top:8px; border-style:dashed; font-size:14px }
 
   button { font:inherit; font-size:15px; padding:6px 10px; border-radius:8px; border:1px solid #cdbda3; background:#fff; color:var(--maroon); cursor:pointer; min-height:36px }
   button.icon { min-width:36px; padding:6px 0 }
@@ -171,11 +177,16 @@
         it.note = txt(it.note);
         if (typeof it.price !== "string") it.price = "";
         if (typeof it.available !== "boolean") it.available = true;
+        it.options = (Array.isArray(it.options) ? it.options : []).map(function (o) {
+          o = o || {};
+          return { _id: nextId++, name: txt(o.name), price: typeof o.price === "string" ? o.price : "", available: o.available !== false };
+        });
       });
     });
     return m;
   }
-  function newItem() { return { _id: nextId++, name: { de: "", en: "" }, note: { de: "", en: "" }, price: "", available: true }; }
+  function newItem() { return { _id: nextId++, name: { de: "", en: "" }, note: { de: "", en: "" }, price: "", available: true, options: [] }; }
+  function newType() { return { _id: nextId++, name: { de: "", en: "" }, price: "", available: true }; }
   function changed() { dirty = true; $("save").disabled = busy; $("discard").disabled = busy; }
 
   // ---- drawing ------------------------------------------------------------
@@ -203,35 +214,81 @@
     changed(); draw();
   }
 
+  // The More/Less button that opens a row's extra fields.
+  function moreButton(id, details) {
+    var more = el("button", { type: "button", text: open[id] ? "Less" : "More", "aria-expanded": open[id] ? "true" : "false" });
+    details.hidden = !open[id];
+    more.addEventListener("click", function () {
+      open[id] = !open[id]; details.hidden = !open[id];
+      more.textContent = open[id] ? "Less" : "More"; more.setAttribute("aria-expanded", open[id] ? "true" : "false");
+    });
+    return more;
+  }
+  function onSwitch(obj, li, label) {
+    var box = el("input", { type: "checkbox", checked: obj.available, "aria-label": "On the menu: " + label });
+    box.addEventListener("change", function () { obj.available = box.checked; li.classList.toggle("off", !obj.available); changed(); });
+    return el("label", { className: "switch" }, [box, el("span", { text: "On the menu" })]);
+  }
+  function moveButtons(list, i, name) {
+    return [
+      el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(list, i, -1); } } }),
+      el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === list.length - 1, on: { click: function () { move(list, i, 1); } } }),
+    ];
+  }
+
+  // One type of an item: German name, price, switch; English under More.
+  function drawType(it, o, k) {
+    var li = el("li", { className: "type" + (o.available ? "" : " off") });
+    var details = el("div", { className: "details" }, [
+      el("label", { text: "English name (leave empty if the same)" }), field(o.name, "en", { placeholder: "English name", label: "English name of the type", max: 80 }),
+    ]);
+    var name = o.name.de || "this type";
+    li.appendChild(el("div", { className: "row1" }, [
+      field(o.name, "de", { placeholder: "Type (German)", label: "Type in German", cls: "type-name", max: 80 }),
+      field(o, "price", { placeholder: "Price", label: "Price in CHF", cls: "price", max: 20, decimal: true }),
+    ]));
+    li.appendChild(el("div", { className: "row2" }, [onSwitch(o, li, o.name.de || "new type"), el("span", { className: "spacer" }), moreButton(o._id, details)]
+      .concat(moveButtons(it.options, k, name))
+      .concat([removeButton("Remove " + name, name, function () { it.options.splice(k, 1); changed(); draw(); })])));
+    li.appendChild(details);
+    return li;
+  }
+  function addTypeButton(it) {
+    return el("button", { type: "button", className: "add-type", text: "+ Add a type", on: { click: function () {
+      it.options.push(newType()); changed(); draw();
+      var names = document.querySelectorAll('[data-id="' + it._id + '"] .type-name');
+      names[names.length - 1].focus();
+    } } });
+  }
+
   function drawItem(sec, it, i) {
-    var li = el("li", { className: "item" + (it.available ? "" : " off") });
-    var avail = el("input", { type: "checkbox", checked: it.available, "aria-label": "On the menu: " + (it.name.de || "new item") });
-    avail.addEventListener("change", function () { it.available = avail.checked; li.classList.toggle("off", !it.available); changed(); });
-    var more = el("button", { type: "button", text: open[it._id] ? "Less" : "More", "aria-expanded": open[it._id] ? "true" : "false" });
+    var li = el("li", { className: "item" + (it.available ? "" : " off"), "data-id": it._id });
     var details = el("div", { className: "details" }, [
       el("label", { text: "English name (leave empty if the same)" }), field(it.name, "en", { placeholder: "English name", label: "English name", max: 80 }),
       el("label", { text: "Note in German, e.g. “mit Pommes”" }), field(it.note, "de", { placeholder: "Note (German)", label: "Note in German", max: 200 }),
       el("label", { text: "Note in English" }), field(it.note, "en", { placeholder: "Note (English)", label: "Note in English", max: 200 }),
     ]);
-    details.hidden = !open[it._id];
-    more.addEventListener("click", function () {
-      open[it._id] = !open[it._id]; details.hidden = !open[it._id];
-      more.textContent = open[it._id] ? "Less" : "More"; more.setAttribute("aria-expanded", open[it._id] ? "true" : "false");
-    });
+    // Types are offered under More until there is one; then they show.
+    if (it.options.length === 0) {
+      details.appendChild(el("label", { text: "Different types, each with its own price (kinds of pie, say)" }));
+      details.appendChild(addTypeButton(it));
+    }
+    var more = moreButton(it._id, details);
     var name = it.name.de || "this item";
     li.appendChild(el("div", { className: "row1" }, [
       field(it.name, "de", { placeholder: "Name (German)", label: "Name in German", cls: "name-de", max: 80 }),
       field(it, "price", { placeholder: "Price", label: "Price in CHF", cls: "price", max: 20, decimal: true }),
     ]));
-    li.appendChild(el("div", { className: "row2" }, [
-      el("label", { className: "switch" }, [avail, el("span", { text: "On the menu" })]),
-      el("span", { className: "spacer" }),
-      more,
-      el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(sec.items, i, -1); } } }),
-      el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === sec.items.length - 1, on: { click: function () { move(sec.items, i, 1); } } }),
-      removeButton("Remove " + name, name, function () { sec.items.splice(i, 1); changed(); draw(); }),
-    ]));
+    li.appendChild(el("div", { className: "row2" }, [onSwitch(it, li, it.name.de || "new item"), el("span", { className: "spacer" }), more]
+      .concat(moveButtons(sec.items, i, name))
+      .concat([removeButton("Remove " + name, name, function () { sec.items.splice(i, 1); changed(); draw(); })])));
     li.appendChild(details);
+    if (it.options.length) {
+      var types = el("ul", { className: "types", "aria-label": "Types of " + name });
+      it.options.forEach(function (o, k) { types.appendChild(drawType(it, o, k)); });
+      li.appendChild(types);
+      li.appendChild(addTypeButton(it));
+    }
     return li;
   }
 
@@ -267,9 +324,10 @@
   // ---- checking and saving ------------------------------------------------
   // The same rules the website applies (scripts/menu-apply.mjs), so a menu
   // that passes here is not refused there.
-  function blank(it) { return !it.name.de.trim() && !it.name.en.trim() && !it.note.de.trim() && !it.note.en.trim() && !it.price.trim(); }
+  function blankType(o) { return !o.name.de.trim() && !o.name.en.trim() && !o.price.trim(); }
+  function blank(it) { return !it.name.de.trim() && !it.name.en.trim() && !it.note.de.trim() && !it.note.en.trim() && !it.price.trim() && it.options.every(blankType); }
   function check() {
-    var problems = [], shown = 0;
+    var problems = [], shown = 0, lines = 0;
     document.querySelectorAll(".missing").forEach(function (n) { n.classList.remove("missing"); });
     var out = { sections: [] };
     menu.sections.forEach(function (s, i) {
@@ -280,23 +338,36 @@
       s.items.forEach(function (it, j) {
         if (blank(it)) return;
         if (!it.name.de.trim()) { problems.push("An item in “" + (s.title.de || "a section") + "” has no German name."); mark(i, j); }
-        if (it.available) shown++;
-        keep.items.push({ name: { de: it.name.de.trim(), en: it.name.en.trim() }, note: { de: it.note.de.trim(), en: it.note.en.trim() }, price: it.price.trim(), available: it.available });
+        var types = [];
+        it.options.forEach(function (o, k) {
+          if (blankType(o)) return; // an empty new type: drop it
+          if (!o.name.de.trim()) { problems.push("A type of “" + (it.name.de || "an item") + "” has no German name."); mark(i, j, k); }
+          types.push({ name: { de: o.name.de.trim(), en: o.name.en.trim() }, price: o.price.trim(), available: o.available });
+        });
+        if (types.length > 20) problems.push("“" + it.name.de + "” has more than 20 types.");
+        // An item whose types are all switched off is not shown.
+        if (it.available && (types.length === 0 || types.some(function (t) { return t.available; }))) shown++;
+        lines += 1 + types.length;
+        var item = { name: { de: it.name.de.trim(), en: it.name.en.trim() }, note: { de: it.note.de.trim(), en: it.note.en.trim() }, price: it.price.trim(), available: it.available };
+        if (types.length) item.options = types;
+        keep.items.push(item);
       });
       out.sections.push(keep);
     });
-    var count = out.sections.reduce(function (n, s) { return n + s.items.length; }, 0);
     if (out.sections.length === 0) problems.push("The menu is empty.");
     else if (shown === 0) problems.push("Every item is switched off, so the menu would be empty.");
     if (out.sections.length > 30) problems.push("The menu has more than 30 sections.");
-    if (count > 300) problems.push("The menu has more than 300 items.");
+    if (lines > 300) problems.push("The menu has more than 300 items and types.");
     return { menu: out, problems: problems };
   }
-  function mark(i, j) {
+  // Highlights a missing German name: a section's (j < 0), an item's, or
+  // the k-th type of an item.
+  function mark(i, j, k) {
     var sec = document.querySelectorAll(".sec")[i];
     if (!sec) return;
-    var target = j < 0 ? sec.querySelector(".title-de") : sec.querySelectorAll(".item")[j].querySelector(".name-de");
-    target.classList.add("missing");
+    var item = j < 0 ? null : sec.querySelectorAll(".item")[j];
+    var target = !item ? sec.querySelector(".title-de") : k === undefined ? item.querySelector(".name-de") : item.querySelectorAll(".type-name")[k];
+    if (target) target.classList.add("missing");
   }
 
   function setBusy(b) {

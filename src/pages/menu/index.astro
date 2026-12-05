@@ -13,7 +13,9 @@
 
    Deliberately not built on Base.astro: someone at a table who has just
    scanned a code wants the menu, not the site's navigation and photos. It
-   borrows the site's colours, two of its fonts and the globe mark.
+   borrows the site's colours, two of its fonts and the Instagram and Facebook
+   marks; the one link at the bottom is to /follow, which suits someone
+   sitting in the pub better than the website does.
 
    Rules for the data, checked below so that a bad edit fails the build
    rather than publishing a broken menu (the live site then keeps the last
@@ -23,12 +25,16 @@
    - price is text, as the landlord types it ("7.50", "ab 6.00"); empty means
      no price is shown
    - available: false takes an item off the page without deleting it, for
-     something sold out or out of season */
+     something sold out or out of season
+   - options are the types of one item (the kinds of pie), each with a German
+     name, an optional English one, its own price and its own available.
+     An item whose types are all off is not shown. */
 import Icon from "../../components/Icon.astro";
 import menu from "../../data/menu.json";
 
 type Text = { de: string; en?: string };
-type Item = { name: Text; note?: Text; price?: string; available?: boolean };
+type Option = { name: Text; price?: string; available?: boolean };
+type Item = { name: Text; note?: Text; price?: string; available?: boolean; options?: Option[] };
 type Section = { title: Text; items: Item[] };
 
 const sections = (menu.sections as Section[]).map((s, i) => {
@@ -36,8 +42,16 @@ const sections = (menu.sections as Section[]).map((s, i) => {
   if (!Array.isArray(s.items)) throw new Error(`menu.json: section "${s.title.de}" has no items list`);
   s.items.forEach((it, j) => {
     if (!it?.name?.de?.trim()) throw new Error(`menu.json: "${s.title.de}" item ${j + 1} has no German name`);
+    if (it.options !== undefined && !Array.isArray(it.options)) throw new Error(`menu.json: "${it.name.de}" has options that are not a list`);
+    it.options?.forEach((o, k) => {
+      if (!o?.name?.de?.trim()) throw new Error(`menu.json: "${it.name.de}" type ${k + 1} has no German name`);
+    });
   });
-  return { ...s, items: s.items.filter((it) => it.available !== false) };
+  const items = s.items
+    .filter((it) => it.available !== false)
+    .map((it) => ({ ...it, had: (it.options?.length ?? 0) > 0, options: (it.options ?? []).filter((o) => o.available !== false) }))
+    .filter((it) => !it.had || it.options.length > 0);
+  return { ...s, items };
 }).filter((s) => s.items.length > 0);
 if (sections.length === 0) throw new Error("menu.json: nothing to show");
 
@@ -46,7 +60,7 @@ const en = (t?: Text) => {
   const e = t?.en?.trim();
   return e && e.toLowerCase() !== t!.de.trim().toLowerCase() ? e : "";
 };
-const priced = sections.some((s) => s.items.some((it) => it.price?.trim()));
+const priced = sections.some((s) => s.items.some((it) => it.price?.trim() || it.options.some((o) => o.price?.trim())));
 ---
 
 <html lang="de-CH">
@@ -128,6 +142,12 @@ const priced = sections.some((s) => s.items.some((it) => it.price?.trim()));
       .en { display: block; font-size: 15px; color: #8a6239 }
       .note { display: block; font-size: 14px; color: #6e5440 }
       .note .en { display: inline; font-size: inherit }
+      /* The types of one item, indented under it with their own prices. */
+      .types { margin: 6px 0 0 14px; padding-left: 12px; border-left: 2px solid #e8dcc8 }
+      .types li { padding: 4px 0; border: 0 }
+      .types .name { font-size: 16px }
+      .types .price { font-size: 15px }
+      .types .en { font-size: 14px }
 
       footer { padding: 28px 20px 0; text-align: center; font-size: 13px; color: #6e5440 }
       footer p { margin: 0 0 4px }
@@ -161,6 +181,20 @@ const priced = sections.some((s) => s.items.some((it) => it.price?.trim()));
                       {it.note.en?.trim() && <>{" "}<span class="en" lang="en">· {it.note.en.trim()}</span></>}
                     </span>
                   )}
+                  {it.options.length > 0 && (
+                    <ul class="types">
+                      {it.options.map((o) => (
+                        <li>
+                          <div class="line">
+                            <span class="name">{o.name.de}</span>
+                            {o.price?.trim() && <span class="dots" aria-hidden="true" />}
+                            {o.price?.trim() && <span class="price">{o.price.trim()}</span>}
+                          </div>
+                          {en(o.name) && <span class="en" lang="en">{en(o.name)}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -171,7 +205,7 @@ const priced = sections.some((s) => s.items.some((it) => it.price?.trim()));
         {priced && <p>Preise in CHF <span lang="en">· Prices in CHF</span></p>}
         <p>Je nach Verfügbarkeit, Änderungen vorbehalten.</p>
         <p lang="en">Subject to availability and change.</p>
-        <p class="site"><a href="/"><Icon name="web" />oberrieden.pub</a></p>
+        <p class="site"><a href="/follow"><Icon name="instagram" /><Icon name="facebook" />Folgen Sie uns{" "}<span lang="en">· Follow us</span></a></p>
       </footer>
     </div>
   </body>

@@ -19,7 +19,8 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(new URL("../src/data/menu.json", import.meta.url));
-const LIMITS = { bytes: 60000, sections: 30, items: 300, title: 60, name: 80, note: 200, price: 20 };
+// lines: items and their types together; options: types per item.
+const LIMITS = { bytes: 60000, sections: 30, lines: 300, options: 20, title: 60, name: 80, note: 200, price: 20 };
 
 function fail(msg) {
   console.error("Menu refused: " + msg);
@@ -72,14 +73,37 @@ const sections = menu.sections.map((s, i) => {
       available: it.available === undefined ? true : it.available,
     };
     if (typeof item.available !== "boolean") fail(`${where}: "available" is not true or false`);
-    count++;
-    if (item.available) shown++;
+
+    // Types of one item (the kinds of pie), each with its own name, price
+    // and switch. Written only when there are some, so plain items keep
+    // the plain layout.
+    let options = [];
+    if (it.options !== undefined) {
+      if (!Array.isArray(it.options)) fail(`${where}: "options" is not a list`);
+      if (it.options.length > LIMITS.options) fail(`${where} has more than ${LIMITS.options} types`);
+      options = it.options.map((o, k) => {
+        const w = `${where} type ${k + 1}`;
+        if (!o || typeof o !== "object" || Array.isArray(o)) fail(`${w} is malformed`);
+        const opt = {
+          name: text(o.name, LIMITS.name, w + " name", true),
+          price: clean(o.price, LIMITS.price, w + " price"),
+          available: o.available === undefined ? true : o.available,
+        };
+        if (typeof opt.available !== "boolean") fail(`${w}: "available" is not true or false`);
+        return opt;
+      });
+    }
+    if (options.length) item.options = options;
+
+    count += 1 + options.length;
+    // An item whose types are all switched off is not shown either.
+    if (item.available && (options.length === 0 || options.some((o) => o.available))) shown++;
     return item;
   });
   return { title, items };
 });
-if (count > LIMITS.items) fail(`it has more than ${LIMITS.items} items`);
+if (count > LIMITS.lines) fail(`it has more than ${LIMITS.lines} items and types`);
 if (shown === 0) fail("every item is switched off, so the menu would be empty");
 
 writeFileSync(OUT, JSON.stringify({ sections }, null, 2) + "\n");
-console.log(`Menu written: ${sections.length} sections, ${count} items, ${shown} shown.`);
+console.log(`Menu written: ${sections.length} sections, ${count} items and types, ${shown} items shown.`);

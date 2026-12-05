@@ -131,8 +131,34 @@
             "de": "",
             "en": ""
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Steak & Ale",
+                "en": ""
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Poulet & Champignons",
+                "en": "Chicken & mushroom"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Käse & Zwiebeln",
+                "en": "Cheese & onion"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     }
