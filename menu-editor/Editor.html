@@ -171,7 +171,7 @@
 
   function drawItem(sec, it, i) {
     var li = el("li", { className: "item" + (it.available ? "" : " off") });
-    var avail = el("input", { type: "checkbox", checked: it.available });
+    var avail = el("input", { type: "checkbox", checked: it.available, "aria-label": "On the menu: " + (it.name.de || "new item") });
     avail.addEventListener("change", function () { it.available = avail.checked; li.classList.toggle("off", !it.available); changed(); });
     var more = el("button", { type: "button", text: open[it._id] ? "Less" : "More", "aria-expanded": open[it._id] ? "true" : "false" });
     var details = el("div", { className: "details" }, [
