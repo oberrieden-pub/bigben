@@ -145,9 +145,7 @@
     try { var d = JSON.parse(localStorage.getItem(DRAFT) || "null"); localStorage.removeItem(DRAFT); return d; } catch (e) { return null; }
   }
   function dropDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
-  // Preview and demo mode. The menu comes from a <script id="preview-menu">
-  // in the page when there is one (the online demo at /menu-demo, made by
-  // scripts/menu-demo.mjs), else from the repository's own menu.json (tk
+  // Preview mode. The menu comes from the repository's own menu.json (tk
   // serve). A "save" is kept in memory, so the changes stay on screen
   // afterwards, as they would after a real save; a reload starts afresh.
   var preview = {
@@ -156,8 +154,6 @@
     loadMenu: function () {
       var copy = function (m) { return { menu: JSON.parse(JSON.stringify(m)), version: "preview" }; };
       if (preview.saved) return Promise.resolve(copy(preview.saved));
-      var inline = document.getElementById("preview-menu");
-      if (inline) return Promise.resolve(copy(JSON.parse(inline.textContent)));
       return fetch("../src/data/menu.json", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("Preview: could not read ../src/data/menu.json");
         return r.json();

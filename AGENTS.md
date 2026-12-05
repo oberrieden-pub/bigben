@@ -450,12 +450,6 @@ saves: pull before working, and do not "tidy" them away.
   its `<html>` tag. Only `worker.js` changes need pasting into Cloudflare.
 - Who may edit is the Cloudflare Access policy, nowhere else. Do not add a
   second list of editors to the code.
-- `oberrieden.pub/menu-demo` is the editing page in preview mode, for
-  showing the landlord the layout before the real one is set up.
-  `scripts/menu-demo.mjs` writes it at build time from `Editor.html` and
-  `menu.json`; it saves nothing, carries noindex and nothing links to it.
-  Once edit.oberrieden.pub works, take it down: remove the script from
-  `postbuild` in `package.json` (and the script) and push.
 
 `menu-editor/README.md` has the setup, who can edit, the keys, and what to
 do when a save fails.
