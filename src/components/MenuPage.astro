@@ -151,7 +151,9 @@ const sizeKey = "bigben-menu-size";
       }
       /* A menu card: maroon type on the site's light paper, so it reads in a
          dim pub without lighting up the table. On a wide screen the card
-         sits on maroon, like the page of a menu on the bar. */
+         sits on maroon, like the page of a menu on the bar, and it ends
+         where the menu does: no screen-high stretch of empty paper below
+         a short menu or on a tall screen. */
       body {
         margin: 0;
         background: #531c23;
@@ -160,7 +162,6 @@ const sizeKey = "bigben-menu-size";
       }
       .card {
         max-width: 560px;
-        min-height: 100vh;
         margin: 0 auto;
         background: #fbf7f0;
         box-sizing: border-box;
@@ -241,7 +242,12 @@ const sizeKey = "bigben-menu-size";
         cursor: pointer;
       }
       .size button + button { border-left: 1px solid #7a343d; font-size: 20px }
-      .size .sign { margin-left: 2px; font-size: 14px }
+      /* Each sign raised so its middle lines up with the middle of its A
+         (measured in Geist 600: the + sits on the baseline, so it needs
+         lifting to the large A's middle; the − is already near the small
+         A's). */
+      .size .sign { margin-left: 2px; font-size: 14px; vertical-align: .5px }
+      .size button + button .sign { vertical-align: 3.5px }
       .size button:hover:not(:disabled) { color: #ddba7a }
       .size button:disabled { opacity: .35; cursor: default }
       .text { zoom: var(--menu-zoom, 1) }
