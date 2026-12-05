@@ -87,7 +87,7 @@ const copy = {
     terms: "Subject to availability and change.",
     follow: "Follow us",
     switchTo: "Deutsch",
-    switchHref: "/menu/de.html",
+    switchHref: "/menu/de",
   },
   de: {
     title: "Big Ben Pub · Karte",
@@ -96,7 +96,7 @@ const copy = {
     terms: "Je nach Verfügbarkeit, Änderungen vorbehalten.",
     follow: "Folgen Sie uns",
     switchTo: "English",
-    switchHref: "/menu.html",
+    switchHref: "/menu",
   },
 }[lang];
 ---
@@ -279,7 +279,7 @@ const copy = {
       <footer>
         {priced && <p>{copy.prices}</p>}
         <p>{copy.terms}</p>
-        <p class="site"><a href="/follow.html"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
+        <p class="site"><a href="/follow"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
       </footer>
     </div>
   </body>

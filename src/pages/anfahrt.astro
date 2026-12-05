@@ -5,19 +5,19 @@ import { pub } from "../data/pub";
 import parkingSign from "../assets/photos/parking-sign.jpg";
 import exteriorStreet from "../assets/photos/exterior-street.jpg";
 
-const alt = { en: "getting-here.html", de: "anfahrt.html" };
+const alt = { en: "getting-here", de: "anfahrt" };
 ---
 
 <Base
   lang="de"
   title="Anfahrt zum Big Ben Pub"
   description="Big Ben Pub, Alte Landstrasse 20, Oberrieden: zwei Minuten vom Bahnhof Oberrieden Dorf, rund 15 Minuten mit der S-Bahn ab Zürich und Zug."
-  path="anfahrt.html"
+  path="anfahrt"
   alt={alt}
 >
   <header class="subhead">
     <div class="inner">
-      <a class="back" href="de.html">&larr; Big Ben Pub</a>
+      <a class="back" href="/de">&larr; Big Ben Pub</a>
       <h1>Anfahrt</h1>
       <p class="tagline">
         {pub.street} &middot; {pub.postcode} {pub.town} {pub.canton}

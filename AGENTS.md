@@ -143,7 +143,7 @@ clears the bar instead of hiding under it. It is measured, not guessed: 68.19px
 at both 375px and desktop, so the token is 69px. Change the topbar's padding or
 the wordmark's size and this has to be re-measured.
 
-The links are **bare `#id` on the front pages and `index.html#id` everywhere
+The links are **bare `#id` on the front pages and `/#id` or `/de#id` everywhere
 else**, computed as `navBase` in `Base.astro`. A full path on the front page
 itself reloads the whole page instead of jumping within it, which is how it was
 first built and why it is worth leaving alone.
@@ -297,6 +297,15 @@ transfer, by contrast, carries Pages and the domain across with no outage.
 
 **`build.format: "file"`** emits `de.html` rather than `de/index.html`. GitHub
 Pages resolves extensionless URLs, so `/review` reaches `review.html`.
+
+**Every address is written without `.html`**: links (`/de`, `/menu/de`,
+`/getting-here`), canonical and hreflang tags, and the sitemap. A `.html` link
+puts the extension in the address bar after one click, while the printed codes
+and anything typed have none, so a guest who scanned `/menu` and switched
+language ended up on `/menu.html`. GitHub Pages serves both forms with a 200
+and no redirect, so old `.html` addresses keep working. `tk serve` (the
+`-built` preview) does not resolve clean addresses: click through the site on
+the Astro dev server (`preview_start bigben-pub`) instead.
 
 ## The design tokens worth knowing
 
