@@ -23,8 +23,9 @@ const urls = [];
 for (const file of files.sort()) {
   const html = await readFile(join(DIST, file), "utf8");
   if (/name="robots"[^>]*content="[^"]*noindex/i.test(html)) continue;
-  // The front page is served at the bare domain, not at /index.html.
-  const path = file === "index.html" ? "/" : "/" + file.replace(/\\/g, "/");
+  // The front page is served at the bare domain, not at /index.html, and
+  // every other page without ".html", as its canonical link says.
+  const path = file === "index.html" ? "/" : "/" + file.replace(/\\/g, "/").replace(/\.html$/, "");
   urls.push(SITE + path);
 }
 

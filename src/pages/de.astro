@@ -30,14 +30,14 @@ import musicFiddle from "../assets/photos/music-fiddle.jpg";
 import musicRoom from "../assets/photos/music-room.jpg";
 import stainedGlass from "../assets/photos/stained-glass.jpg";
 
-const alt = { en: "", de: "de.html" };
+const alt = { en: "", de: "de" };
 ---
 
 <Base
   lang="de"
   title="Big Ben Pub Oberrieden — ein echtes Pub über dem Zürichsee"
   description="Pub in Oberrieden über dem Zürichsee. Fussball, Rugby und F1 auf Wunsch, Darts, meistens sonntags Irish Live-Musik, Guinness. Zwei Minuten vom Bahnhof."
-  path="de.html"
+  path="de"
   alt={alt}
 >
   <header class="hero">
@@ -49,7 +49,7 @@ const alt = { en: "", de: "de.html" };
       <StatusPill lang="de" />
       <div class="actions">
         <a class="btn call" href={pub.phoneHref}>{pub.phoneDisplay}</a>
-        <a class="btn" href="anfahrt.html">Anfahrt</a>
+        <a class="btn" href="/anfahrt">Anfahrt</a>
       </div>
       <p class="follow">
         <a href={pub.instagram}><Icon name="instagram" />Instagram</a>
@@ -327,7 +327,7 @@ const alt = { en: "", de: "de.html" };
             <dt>E-Mail</dt>
             <dd><a href={`mailto:${pub.email}`}>{pub.email}</a></dd>
           </dl>
-          <a class="btn call" href="anfahrt.html">Karte und Anfahrt</a>
+          <a class="btn call" href="/anfahrt">Karte und Anfahrt</a>
         </div>
         <div>
           <Photo

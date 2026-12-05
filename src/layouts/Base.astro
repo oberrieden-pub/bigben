@@ -12,7 +12,7 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
-  /** Path of this page, e.g. "" for the front page or "de.html". */
+  /** Path of this page without ".html", e.g. "" for the front page or "de". */
   path: string;
   /** Paths of the English and German versions of this page. */
   alt: { en: string; de: string };
@@ -23,19 +23,24 @@ interface Props {
 const { lang, title, description, path, alt, noindex = false } = Astro.props;
 const site = "https://oberrieden.pub/";
 const other = lang === "en" ? alt.de : alt.en;
+// Paths carry no ".html" and no leading slash ("" is the front page). Links
+// are made root-absolute from them, so the address bar shows the same clean
+// URLs as the canonical links, the sitemap and the printed codes (/menu,
+// /follow); GitHub Pages serves /de from de.html with no redirect.
+const href = (p: string) => "/" + p;
 // The front page's path is "" so the canonical URL is the bare domain, but an
 // empty href resolves to the current page, which broke German -> English.
-const otherHref = other === "" ? "index.html" : other;
+const otherHref = href(other);
 const otherLabel = lang === "en" ? "Deutsch" : "English";
 const otherLang = lang === "en" ? "de-CH" : "en";
-const home = lang === "en" ? "index.html" : "de.html";
+const home = lang === "en" ? "" : "de";
 // On the front page itself the menu must use bare "#id" anchors: a full
-// "index.html#id" href reloads the page instead of jumping within it.
-const navBase = path === "" || path === home ? "" : home;
+// "/#id" href reloads the page instead of jumping within it.
+const navBase = path === home ? "" : href(home);
 // Both languages of this same page, for the toggle at the foot of the menu.
-const enHref = alt.en === "" ? "index.html" : alt.en;
-const deHref = alt.de === "" ? "index.html" : alt.de;
-const legal = lang === "en" ? "legal.html" : "impressum.html";
+const enHref = href(alt.en);
+const deHref = href(alt.de);
+const legal = href(lang === "en" ? "legal" : "impressum");
 const legalLabel = lang === "en" ? "Impressum & privacy" : "Impressum & Datenschutz";
 ---
 
@@ -114,7 +119,7 @@ const legalLabel = lang === "en" ? "Impressum & privacy" : "Impressum & Datensch
             <Icon name="facebook" />
           </a>
         </div>
-        <a class="topmark" href={home}>Big Ben<br />Pub</a>
+        <a class="topmark" href={href(home)}>Big Ben<br />Pub</a>
         <a class="chip right" data-langswitch href={otherHref} hreflang={otherLang} lang={otherLang}>
           <Flag lang={lang === "en" ? "de" : "en"} />{otherLabel}
         </a>

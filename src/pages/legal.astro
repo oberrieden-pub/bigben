@@ -2,19 +2,19 @@
 import Base from "../layouts/Base.astro";
 import { pub } from "../data/pub";
 
-const alt = { en: "legal.html", de: "impressum.html" };
+const alt = { en: "legal", de: "impressum" };
 ---
 
 <Base
   lang="en"
   title="Operator details and privacy"
   description="Who runs the Big Ben Pub website, and what it does and does not collect."
-  path="legal.html"
+  path="legal"
   alt={alt}
 >
   <header class="subhead">
     <div class="inner">
-      <a class="back" href="index.html">&larr; Big Ben Pub</a>
+      <a class="back" href="/">&larr; Big Ben Pub</a>
       <h1>Operator details</h1>
       <p class="tagline">Impressum and privacy</p>
     </div>
@@ -50,7 +50,7 @@ const alt = { en: "legal.html", de: "impressum.html" };
           <ul>
             <li>
               <strong>Google Maps</strong>, on the{" "}
-              <a href="getting-here.html">Getting here</a> page only, for the
+              <a href="/getting-here">Getting here</a> page only, for the
               map. Your IP address is sent to Google LLC in the United States
               and Google may set its own cookies. No other page loads anything
               from a third party.
