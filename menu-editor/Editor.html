@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Ben Menu</title>
+<!--
+  The landlord's menu editing page. Served by Code.gs as a Google Apps Script
+  web app; opened straight from a file (or tk serve) it runs in preview mode
+  on the site's own menu.json and saves nothing.
+
+  Self-contained on purpose: no fonts, scripts or styles from anywhere else.
+  Inputs are 16px so a phone does not zoom in on them.
+-->
+<style>
+  :root { --maroon:#531c23; --paper:#fbf7f0; --gold:#ddba7a; --tan:#8a6239; --line:#e3d6c1; --ink:#2b1a14; --red:#a4262c; --green:#2e6b3a; }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important } /* .details sets display:grid, which would win */
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; padding-bottom:96px }
+  .bar { position:sticky; top:0; z-index:2; background:var(--maroon); color:var(--gold); padding:12px 16px; font:700 20px/1.2 Georgia, serif; display:flex; justify-content:space-between; align-items:baseline; gap:12px }
+  .bar a { color:var(--gold); font:14px/1 system-ui, sans-serif }
+  .wrap { max-width:640px; margin:0 auto; padding:0 12px }
+  #status { margin:12px 0; padding:10px 12px; border-radius:8px; background:#efe6d8; min-height:1.4em }
+  #status.ok { background:#e3efe4; color:var(--green) }
+  #status.bad { background:#f6e1e1; color:var(--red) }
+  #status.busy { background:#f4ecd9; color:var(--tan) }
+  .preview { margin:12px 0 0; padding:8px 12px; border:2px dashed var(--tan); border-radius:8px; color:var(--tan); font-size:14px }
+
+  .sec { margin:16px 0; border:1px solid var(--line); border-radius:12px; background:#fff; overflow:hidden }
+  .sec-head { background:var(--maroon); padding:10px; display:grid; gap:6px }
+  .sec-head input { background:var(--paper) }
+  .sec-head .title-de { font:700 18px/1.2 Georgia, serif }
+  .tools { display:flex; gap:6px; justify-content:flex-end }
+  .sec-head .tools button { background:transparent; color:var(--gold); border-color:rgba(221,186,122,.5) }
+
+  input[type=text] { width:100%; font:inherit; font-size:16px; padding:8px 10px; border:1px solid #cdbda3; border-radius:8px; background:#fff; color:var(--ink) }
+  input[type=text]:focus { outline:3px solid var(--gold); outline-offset:0; border-color:var(--maroon) }
+  input.missing { border-color:var(--red); background:#fff5f5 }
+
+  ul { list-style:none; margin:0; padding:0 }
+  .item { padding:10px; border-bottom:1px solid var(--line) }
+  .item.off .name-de, .item.off .price { color:#9b8d7d; text-decoration:line-through }
+  .row1 { display:grid; grid-template-columns:1fr 92px; gap:6px }
+  .price { text-align:right }
+  .row2 { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap }
+  .row2 .spacer { flex:1 }
+  .switch { display:inline-flex; align-items:center; gap:6px; font-size:15px; cursor:pointer; user-select:none }
+  .switch input { width:22px; height:22px; accent-color:var(--maroon) }
+  .details { display:grid; gap:6px; margin-top:8px; padding:8px; background:var(--paper); border-radius:8px }
+  .details label { font-size:13px; color:var(--tan) }
+
+  button { font:inherit; font-size:15px; padding:6px 10px; border-radius:8px; border:1px solid #cdbda3; background:#fff; color:var(--maroon); cursor:pointer; min-height:36px }
+  button.icon { min-width:36px; padding:6px 0 }
+  button.warn { background:var(--red); color:#fff; border-color:var(--red) }
+  button:disabled { opacity:.45; cursor:default }
+  .add { display:block; width:calc(100% - 20px); margin:10px; border-style:dashed }
+  #addSection { width:100%; margin:8px 0 16px; border-style:dashed; padding:10px }
+
+  .actions { position:fixed; left:0; right:0; bottom:0; z-index:2; background:#fff; border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)) }
+  .actions .wrap { display:flex; gap:8px; padding:0 }
+  .actions button { padding:12px 14px; font-size:16px }
+  #save { flex:1; background:var(--maroon); color:#fff; border-color:var(--maroon); font-weight:600 }
+</style>
+</head>
+<body>
+<div class="bar"><span>Big Ben Menu</span><a href="https://oberrieden.pub/menu" target="_blank" rel="noopener">See the menu ↗</a></div>
+<div class="wrap">
+  <div id="previewNote" class="preview" hidden>Preview only: this copy is not connected to the website, and nothing is saved.</div>
+  <div id="status" role="status" aria-live="polite">Loading the menu…</div>
+  <main id="sections"></main>
+  <button id="addSection" type="button" hidden>+ Add a section</button>
+</div>
+<div class="actions"><div class="wrap">
+  <button id="discard" type="button" disabled>Undo changes</button>
+  <button id="save" type="button" disabled>Save and publish</button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var LIVE = typeof google !== "undefined" && google.script && google.script.run;
+  var menu = null, version = null, dirty = false, busy = false, nextId = 1;
+  var open = {};               // item ids whose "More" panel is open
+  var armed = null;            // the remove button waiting for a second tap
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, props, kids) {
+    var n = document.createElement(tag);
+    for (var k in props || {}) {
+      if (k === "on") for (var ev in props.on) n.addEventListener(ev, props.on[ev]);
+      else if (k === "text") n.textContent = props.text;
+      else if (k in n && k !== "list") n[k] = props[k];
+      else n.setAttribute(k, props[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  };
+
+  // ---- talking to Code.gs (or pretending to, in preview) -----------------
+  function call(fn, args) {
+    return new Promise(function (resolve, reject) {
+      if (LIVE) {
+        var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e && e.message ? e : new Error(String(e))); });
+        r[fn].apply(r, args || []);
+      } else {
+        preview[fn].apply(null, args || []).then(resolve, reject);
+      }
+    });
+  }
+  var preview = {
+    t: 0,
+    loadMenu: function () {
+      return fetch("../src/data/menu.json", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Preview: could not read ../src/data/menu.json");
+        return r.json();
+      }).then(function (m) { return { menu: m, version: "preview" }; });
+    },
+    // Keeps what would have been sent, so a test can run it through the
+    // website's own checker (scripts/menu-apply.mjs).
+    saveMenu: function (m) { window.previewSent = m; preview.t = Date.now(); return Promise.resolve(new Date().toISOString()); },
+    publishStatus: function () {
+      var s = (Date.now() - preview.t) / 1000;
+      return Promise.resolve(s < 3 ? "waiting" : s < 7 ? "running" : "done");
+    },
+  };
+
+  function status(text, kind) { var s = $("status"); s.textContent = text; s.className = kind || ""; }
+
+  // ---- state --------------------------------------------------------------
+  function prepare(m) {
+    (m.sections || []).forEach(function (s) {
+      s.title = s.title || { de: "", en: "" };
+      (s.items || (s.items = [])).forEach(function (it) {
+        it._id = nextId++;
+        it.name = it.name || { de: "", en: "" };
+        it.note = it.note || { de: "", en: "" };
+        if (typeof it.price !== "string") it.price = "";
+        if (typeof it.available !== "boolean") it.available = true;
+      });
+    });
+    return m;
+  }
+  function newItem() { return { _id: nextId++, name: { de: "", en: "" }, note: { de: "", en: "" }, price: "", available: true }; }
+  function changed() { dirty = true; $("save").disabled = busy; $("discard").disabled = busy; }
+
+  // ---- drawing ------------------------------------------------------------
+  function field(obj, key, opts) {
+    var input = el("input", { type: "text", value: obj[key] || "", placeholder: opts.placeholder, "aria-label": opts.label, className: opts.cls || "", maxLength: opts.max || 200 });
+    if (opts.decimal) input.setAttribute("inputmode", "decimal");
+    input.addEventListener("input", function () { obj[key] = input.value; input.classList.remove("missing"); changed(); });
+    return input;
+  }
+  function removeButton(label, what, onRemove) {
+    var b = el("button", { type: "button", className: "icon", text: "✕", "aria-label": label });
+    b.addEventListener("click", function () {
+      if (armed === b) { armed = null; onRemove(); return; }
+      if (armed) disarm(armed);
+      armed = b; b.textContent = "Remove?"; b.className = "warn"; b.setAttribute("aria-label", "Tap again to remove " + what);
+      setTimeout(function () { if (armed === b) { disarm(b); armed = null; } }, 4000);
+    });
+    function disarm(x) { x.textContent = "✕"; x.className = "icon"; x.setAttribute("aria-label", label); }
+    return b;
+  }
+  function move(list, i, by) {
+    var j = i + by;
+    if (j < 0 || j >= list.length) return;
+    var t = list[i]; list[i] = list[j]; list[j] = t;
+    changed(); draw();
+  }
+
+  function drawItem(sec, it, i) {
+    var li = el("li", { className: "item" + (it.available ? "" : " off") });
+    var avail = el("input", { type: "checkbox", checked: it.available });
+    avail.addEventListener("change", function () { it.available = avail.checked; li.classList.toggle("off", !it.available); changed(); });
+    var more = el("button", { type: "button", text: open[it._id] ? "Less" : "More", "aria-expanded": open[it._id] ? "true" : "false" });
+    var details = el("div", { className: "details" }, [
+      el("label", { text: "English name (leave empty if the same)" }), field(it.name, "en", { placeholder: "English name", label: "English name", max: 80 }),
+      el("label", { text: "Note in German, e.g. “mit Pommes”" }), field(it.note, "de", { placeholder: "Note (German)", label: "Note in German", max: 200 }),
+      el("label", { text: "Note in English" }), field(it.note, "en", { placeholder: "Note (English)", label: "Note in English", max: 200 }),
+    ]);
+    details.hidden = !open[it._id];
+    more.addEventListener("click", function () {
+      open[it._id] = !open[it._id]; details.hidden = !open[it._id];
+      more.textContent = open[it._id] ? "Less" : "More"; more.setAttribute("aria-expanded", open[it._id] ? "true" : "false");
+    });
+    var name = it.name.de || "this item";
+    li.appendChild(el("div", { className: "row1" }, [
+      field(it.name, "de", { placeholder: "Name (German)", label: "Name in German", cls: "name-de", max: 80 }),
+      field(it, "price", { placeholder: "Price", label: "Price in CHF", cls: "price", max: 20, decimal: true }),
+    ]));
+    li.appendChild(el("div", { className: "row2" }, [
+      el("label", { className: "switch" }, [avail, el("span", { text: "On the menu" })]),
+      el("span", { className: "spacer" }),
+      more,
+      el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(sec.items, i, -1); } } }),
+      el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === sec.items.length - 1, on: { click: function () { move(sec.items, i, 1); } } }),
+      removeButton("Remove " + name, name, function () { sec.items.splice(i, 1); changed(); draw(); }),
+    ]));
+    li.appendChild(details);
+    return li;
+  }
+
+  function drawSection(sec, i) {
+    var name = sec.title.de || "this section";
+    var head = el("div", { className: "sec-head" }, [
+      field(sec.title, "de", { placeholder: "Section name (German)", label: "Section name in German", cls: "title-de", max: 60 }),
+      field(sec.title, "en", { placeholder: "Section name (English, optional)", label: "Section name in English", max: 60 }),
+      el("div", { className: "tools" }, [
+        el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(menu.sections, i, -1); } } }),
+        el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === menu.sections.length - 1, on: { click: function () { move(menu.sections, i, 1); } } }),
+        removeButton("Remove the section " + name, "the whole section " + name, function () { menu.sections.splice(i, 1); changed(); draw(); }),
+      ]),
+    ]);
+    var ul = el("ul");
+    sec.items.forEach(function (it, j) { ul.appendChild(drawItem(sec, it, j)); });
+    var add = el("button", { type: "button", className: "add", text: "+ Add an item" });
+    add.addEventListener("click", function () {
+      var it = newItem(); sec.items.push(it); changed(); draw();
+      var inputs = document.querySelectorAll(".sec")[i].querySelectorAll(".name-de");
+      inputs[inputs.length - 1].focus();
+    });
+    return el("section", { className: "sec" }, [head, ul, add]);
+  }
+
+  function draw() {
+    var main = $("sections");
+    main.textContent = "";
+    menu.sections.forEach(function (s, i) { main.appendChild(drawSection(s, i)); });
+    $("addSection").hidden = false;
+  }
+
+  // ---- checking and saving ------------------------------------------------
+  // The same rules the website applies (scripts/menu-apply.mjs), so a menu
+  // that passes here is not refused there.
+  function blank(it) { return !it.name.de.trim() && !it.name.en.trim() && !it.note.de.trim() && !it.note.en.trim() && !it.price.trim(); }
+  function check() {
+    var problems = [], shown = 0;
+    document.querySelectorAll(".missing").forEach(function (n) { n.classList.remove("missing"); });
+    var out = { sections: [] };
+    menu.sections.forEach(function (s, i) {
+      var items = s.items.filter(function (it) { return !blank(it); });
+      if (!s.title.de.trim() && items.length === 0 && !s.title.en.trim()) return; // an empty new section: drop it
+      if (!s.title.de.trim()) { problems.push("A section has no German name."); mark(i, -1); }
+      var keep = { title: { de: s.title.de.trim(), en: s.title.en.trim() }, items: [] };
+      s.items.forEach(function (it, j) {
+        if (blank(it)) return;
+        if (!it.name.de.trim()) { problems.push("An item in “" + (s.title.de || "a section") + "” has no German name."); mark(i, j); }
+        if (it.available) shown++;
+        keep.items.push({ name: { de: it.name.de.trim(), en: it.name.en.trim() }, note: { de: it.note.de.trim(), en: it.note.en.trim() }, price: it.price.trim(), available: it.available });
+      });
+      out.sections.push(keep);
+    });
+    if (out.sections.length === 0) problems.push("The menu is empty.");
+    else if (shown === 0) problems.push("Every item is switched off, so the menu would be empty.");
+    return { menu: out, problems: problems };
+  }
+  function mark(i, j) {
+    var sec = document.querySelectorAll(".sec")[i];
+    if (!sec) return;
+    var target = j < 0 ? sec.querySelector(".title-de") : sec.querySelectorAll(".item")[j].querySelector(".name-de");
+    target.classList.add("missing");
+  }
+
+  function setBusy(b) {
+    busy = b;
+    $("save").disabled = b || !dirty;
+    $("discard").disabled = b || !dirty;
+    document.querySelectorAll("main input, main button, #addSection").forEach(function (n) { n.disabled = b; });
+    if (!b) draw(); // restores the per-button disabled states
+  }
+
+  function save() {
+    var c = check();
+    if (c.problems.length) {
+      status(c.problems[0] + (c.problems.length > 1 ? " (and " + (c.problems.length - 1) + " more)" : "") + " Fix it, then save again.", "bad");
+      var first = document.querySelector(".missing"); if (first) first.focus();
+      return;
+    }
+    setBusy(true);
+    status("Sending the menu to the website…", "busy");
+    call("saveMenu", [c.menu, version]).then(function (since) {
+      var started = Date.now();
+      (function poll() {
+        call("publishStatus", [since]).then(function (s) {
+          if (s === "done") {
+            status("Saved. The website shows the new menu in about two minutes.", "ok");
+            dirty = false;
+            return reload(true);
+          }
+          if (s === "refused") {
+            status("The website refused this menu, so nothing changed. Your changes are still on this page. Please tell Dan.", "bad");
+            return setBusy(false);
+          }
+          status(s === "running" ? "Checking and saving the menu…" : "Sending the menu to the website…", "busy");
+          if (Date.now() - started > 4 * 60 * 1000) {
+            status("This is taking longer than usual. Check the menu in a few minutes; if it has not changed, tell Dan.", "bad");
+            return setBusy(false);
+          }
+          setTimeout(poll, 6000);
+        }, function () { setTimeout(poll, 10000); });
+      })();
+    }, function (e) {
+      status(e.message, "bad");
+      setBusy(false);
+    });
+  }
+
+  function reload(keepStatus) {
+    if (!keepStatus) status("Loading the menu…");
+    return call("loadMenu").then(function (r) {
+      menu = prepare(r.menu); version = r.version; dirty = false; open = {};
+      setBusy(false);
+      if (!keepStatus) status("Change what you need, then press Save and publish.");
+    }, function (e) {
+      status(e.message, "bad");
+    });
+  }
+
+  $("save").addEventListener("click", save);
+  $("discard").addEventListener("click", function () { if (!busy) reload(false); });
+  $("addSection").addEventListener("click", function () {
+    menu.sections.push({ title: { de: "", en: "" }, items: [newItem()] });
+    changed(); draw();
+    var titles = document.querySelectorAll(".title-de"); titles[titles.length - 1].focus();
+  });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (!LIVE) $("previewNote").hidden = false;
+  reload(false);
+})();
+</script>
+</body>
+</html>

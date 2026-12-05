@@ -1,0 +1,64 @@
+name: Update the menu
+
+# Started by the menu editing page (menu-editor/), with the whole menu as JSON.
+# Checks it, commits it to src/data/menu.json as the Actions bot, then starts
+# the Pages deploy. The landlord's name and email never reach the repository.
+#
+# The deploy is started explicitly because a push made with the workflow's own
+# token does not trigger other workflows; a workflow_dispatch made with it does.
+
+on:
+  workflow_dispatch:
+    inputs:
+      menu:
+        description: The whole menu as JSON, from the editing page
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+# Saves run one at a time, in the order they were made.
+concurrency:
+  group: menu
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check and write the menu
+        env:
+          MENU: ${{ inputs.menu }}
+        run: node scripts/menu-apply.mjs
+
+      - name: Commit
+        id: commit
+        run: |
+          if git diff --quiet -- src/data/menu.json; then
+            echo "The menu is unchanged; nothing to publish."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/menu.json
+          git commit -m "Menu: updated from the editing page"
+          # Someone may have pushed while this ran; take their work first.
+          git push || { git pull --rebase origin main && git push; }
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

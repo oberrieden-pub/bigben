@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Big Ben Pub - menu QR cards</title>
+<style>
+/* A4 portrait, eight small cards for the tables: the address and one code,
+   for oberrieden.pub/menu. Laid out like the QR cards (qr-cards.template.html)
+   so the two sit together, with the one code larger, at 34 mm.
+
+   The menu page is edited by the landlord (menu-editor/), and the code goes
+   to the page, not to anything behind it, so these never need reprinting.
+
+   The caption carries both languages, so one sheet serves every table.
+
+   Same rules as the banner: a light ground with maroon type, a maroon border
+   on each card and a plain gap between them, no printed cut lines. */
+@page { size: A4 portrait; margin: 8mm; }
+
+@font-face{font-family:"Cabin";src:url(data:font/woff2;base64,__CABIN__) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Bitter";src:url(data:font/woff2;base64,__BITTER__) format("woff2");font-weight:700;font-display:block}
+
+:root{ --maroon:#531C23; --paper:#FBF7F0; --tan:#8A6239; }
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+
+/* Two columns of four, 90 x 62 mm each. 4 x 62 + 3 x 6 = 266 mm, well
+   inside the 281 mm print area: the banner showed that running close to it
+   makes Chrome emit a second, blank page. 2 x 90 + 10 = 190 of 194 across.
+
+   Centred on the paper: auto side margins take up the 4 mm across, and 7.5 mm
+   on top puts the block 15.5 mm from the top edge and 15.5 mm from the bottom
+   (8 + 7.5 + 266 + 15.5 = 297). The bottom is left as space, not margin, so
+   the sheet stays 7.5 mm clear of the end of the page. */
+.sheet{
+  width:190mm;margin:7.5mm auto 0;display:grid;
+  grid-template-columns:90mm 90mm;grid-auto-rows:62mm;gap:6mm 10mm;
+}
+
+.card{
+  background:var(--paper);color:var(--maroon);
+  border:.5mm solid var(--maroon);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3.5mm;overflow:hidden;
+}
+
+.url{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:24pt;line-height:1;letter-spacing:-.02em;margin:0;
+}
+
+/* One 34 mm code: version 3 with its quiet zone is 33 modules, so a module
+   is just over 1 mm, comfortably read from across a table. */
+.codes{display:flex;gap:9mm}
+.code{width:34mm;display:flex;flex-direction:column;align-items:center;gap:1.5mm}
+.code svg{width:100%;height:auto;display:block}
+.cap{
+  font-family:"Cabin",system-ui,Arial,sans-serif;font-weight:600;
+  font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;
+  text-align:center;line-height:1.25;margin:0;
+}
+.cap{font-size:8.5pt}
+.cap span{color:var(--tan)}
+
+@media screen{ body{padding:10mm;background:#3A3330} .sheet{background:#fff;padding:8mm;width:206mm;margin:0 auto} }
+</style>
+
+<div class="sheet">
+<!-- card -->
+  <section class="card">
+    <p class="url">oberrieden.pub</p>
+    <div class="codes">
+      <div class="code">__QR_MENU__<p class="cap">Karte <span>· Menu</span></p></div>
+    </div>
+  </section>
+<!-- /card -->
+</div>

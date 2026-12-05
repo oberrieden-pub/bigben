@@ -6,6 +6,7 @@
 //                        (both from banner.template.html)
 //   print/qr-cards.html  one A4 portrait sheet of eight small cards, the
 //                        address and the two codes only
+//   print/menu-cards.html  the same, with the one code for the menu page
 //
 // Self-contained on purpose. The fonts are embedded and the QR codes are
 // inline SVG, so the landlord can open either file on any machine, print it,
@@ -27,6 +28,7 @@ const FONTS = path.join(ROOT, "public", "fonts");
 // nothing has to be reprinted.
 const REVIEW = "https://oberrieden.pub/review";
 const FOLLOW = "https://oberrieden.pub/follow";
+const MENU = "https://oberrieden.pub/menu";
 
 const font = (name) => fs.readFileSync(path.join(FONTS, name)).toString("base64");
 
@@ -58,6 +60,8 @@ const SHEETS = [
     pages: [["de", "de", "de"], ["en", "en", "en"]] },
   { template: "qr-cards.template.html", out: "qr-cards.html",
     pages: [Array(8).fill("card")] },
+  { template: "menu-cards.template.html", out: "menu-cards.html", codes: ["__QR_MENU__"],
+    pages: [Array(8).fill("card")] },
 ];
 
 function layOut(html, sheet) {
@@ -82,12 +86,14 @@ function layOut(html, sheet) {
     ["__GEIST6__", font("geist-600-latin.woff2")],
     ["__QR_REVIEW__", await qr(REVIEW)],
     ["__QR_FOLLOW__", await qr(FOLLOW)],
+    ["__QR_MENU__", await qr(MENU)],
   ];
   for (const sheet of SHEETS) {
     let html = fs.readFileSync(path.join(ROOT, "print", sheet.template), "utf8");
     html = layOut(html, sheet);
-    // Every sheet carries both codes, and no token may be left behind.
-    for (const must of ["__QR_REVIEW__", "__QR_FOLLOW__"]) {
+    // Every sheet carries the codes it is meant to (both, unless it says),
+    // and no token may be left behind.
+    for (const must of sheet.codes || ["__QR_REVIEW__", "__QR_FOLLOW__"]) {
       if (!html.includes(must)) throw new Error(sheet.template + " has no " + must);
     }
     for (const [token, value] of [...Object.entries(sheet.set || {}), ...tokens]) {

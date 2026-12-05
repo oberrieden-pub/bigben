@@ -1,48 +1,139 @@
 {
   "sections": [
     {
-      "title": { "de": "An der Bar", "en": "On the bar" },
+      "title": {
+        "de": "An der Bar",
+        "en": "On the bar"
+      },
       "items": [
         {
-          "name": { "de": "Guinness", "en": "Guinness" },
-          "note": { "de": "richtig gezapft, etwas Geduld bitte", "en": "poured properly, so please be patient" },
+          "name": {
+            "de": "Guinness",
+            "en": "Guinness"
+          },
+          "note": {
+            "de": "richtig gezapft, etwas Geduld bitte",
+            "en": "poured properly, so please be patient"
+          },
           "price": "99.99",
           "available": true
         },
         {
-          "name": { "de": "Schweizer Craft-Biere", "en": "Swiss craft beers" },
-          "note": { "de": "", "en": "" },
+          "name": {
+            "de": "Schweizer Craft-Biere",
+            "en": "Swiss craft beers"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
           "price": "99.99",
           "available": true
         },
         {
-          "name": { "de": "Offene Weine", "en": "Wine by the glass" },
-          "note": { "de": "", "en": "" },
+          "name": {
+            "de": "Offene Weine",
+            "en": "Wine by the glass"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
           "price": "99.99",
           "available": true
         },
         {
-          "name": { "de": "Single Malts", "en": "Single malts" },
-          "note": { "de": "", "en": "" },
+          "name": {
+            "de": "Single Malts",
+            "en": "Single malts"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
           "price": "99.99",
           "available": true
         },
         {
-          "name": { "de": "Alkoholfreies", "en": "Soft drinks" },
-          "note": { "de": "selbstverständlich", "en": "with ice and a slice (optional)" },
+          "name": {
+            "de": "Alkoholfreies",
+            "en": "Soft drinks"
+          },
+          "note": {
+            "de": "selbstverständlich",
+            "en": "with ice and a slice (optional)"
+          },
           "price": "99.99",
           "available": true
         }
       ]
     },
     {
-      "title": { "de": "Kleine Karte", "en": "Bar snacks" },
+      "title": {
+        "de": "Kleine Karte",
+        "en": "Bar snacks"
+      },
       "items": [
-        { "name": { "de": "Wings", "en": "Wings" }, "note": { "de": "", "en": "" }, "price": "99.99", "available": true },
-        { "name": { "de": "Pommes", "en": "Fries" }, "note": { "de": "", "en": "" }, "price": "99.99", "available": true },
-        { "name": { "de": "Nachos", "en": "Nachos" }, "note": { "de": "", "en": "" }, "price": "99.99", "available": true },
-        { "name": { "de": "Toasties", "en": "Toasties" }, "note": { "de": "", "en": "" }, "price": "99.99", "available": true },
-        { "name": { "de": "Pies", "en": "Pies" }, "note": { "de": "", "en": "" }, "price": "99.99", "available": true }
+        {
+          "name": {
+            "de": "Wings",
+            "en": "Wings"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Pommes",
+            "en": "Fries"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Nachos",
+            "en": "Nachos"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Toasties",
+            "en": "Toasties"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Pies",
+            "en": "Pies"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        }
       ]
     }
   ]
