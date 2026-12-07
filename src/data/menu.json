@@ -77,12 +77,58 @@
       "items": [
         {
           "name": {
-            "de": "Zürcher Craft-Biere",
-            "en": "Zurich craft beers"
+            "de": "Bierwerk Züri",
+            "en": "Bierwerk Züri"
           },
           "note": {
-            "de": "In Dosen: fragen Sie, was gerade da ist",
-            "en": "In cans: ask what is in the fridge"
+            "de": "Zürcher Craft-Bier, Dose 44 cl: fragen Sie, was gerade da ist",
+            "en": "Zurich craft beer, 44 cl can: ask what is in the fridge"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Hop Schwiiz, Kellerpils",
+                "en": "Hop Schwiiz, Kellerpils"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Unamás, Helles",
+                "en": "Unamás, Helles"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Rainbow, IPA",
+                "en": "Rainbow, IPA"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Velobier, Micro IPA",
+                "en": "Velobier, Micro IPA"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Schneider Weisse",
+            "en": "Schneider Weisse"
+          },
+          "note": {
+            "de": "Weizenbier",
+            "en": "Wheat beer"
           },
           "price": "99.99",
           "available": true
@@ -143,18 +189,6 @@
           "note": {
             "de": "",
             "en": ""
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Birra Moretti Zero",
-            "en": "Birra Moretti Zero"
-          },
-          "note": {
-            "de": "Alkoholfrei",
-            "en": "Alcohol-free"
           },
           "price": "99.99",
           "available": true
@@ -437,8 +471,8 @@
             "en": "Gin"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "",
           "available": true,
@@ -467,8 +501,8 @@
             "en": "Vodka"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "",
           "available": true,
@@ -497,8 +531,8 @@
             "en": "Rum"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -517,8 +551,8 @@
             "en": "Irish whiskey"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "",
           "available": true,
@@ -579,8 +613,8 @@
             "en": "Ballantine's"
           },
           "note": {
-            "de": "Blended Scotch, 4 cl",
-            "en": "Blended Scotch, 4 cl"
+            "de": "Blended Scotch, 2 cl",
+            "en": "Blended Scotch, 2 cl"
           },
           "price": "99.99",
           "available": true
@@ -591,8 +625,8 @@
             "en": "American whiskey"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "",
           "available": true,
@@ -629,8 +663,8 @@
             "en": "Hibiki"
           },
           "note": {
-            "de": "Japanischer Whisky, 4 cl",
-            "en": "Japanese, 4 cl"
+            "de": "Japanischer Whisky, 2 cl",
+            "en": "Japanese, 2 cl"
           },
           "price": "99.99",
           "available": true
@@ -673,8 +707,8 @@
             "en": "Amarula"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -685,8 +719,8 @@
             "en": "Cointreau"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -697,8 +731,8 @@
             "en": "Disaronno"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -709,8 +743,8 @@
             "en": "Frangelico"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -721,8 +755,8 @@
             "en": "Vecchia Romagna"
           },
           "note": {
-            "de": "Brandy, 4 cl",
-            "en": "Brandy, 4 cl"
+            "de": "Brandy, 2 cl",
+            "en": "Brandy, 2 cl"
           },
           "price": "99.99",
           "available": true
@@ -772,6 +806,18 @@
               "available": true
             }
           ]
+        },
+        {
+          "name": {
+            "de": "Birra Moretti Zero",
+            "en": "Birra Moretti Zero"
+          },
+          "note": {
+            "de": "Alkoholfreies Bier",
+            "en": "Alcohol-free beer"
+          },
+          "price": "99.99",
+          "available": true
         }
       ]
     },
