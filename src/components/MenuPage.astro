@@ -403,12 +403,14 @@ const sizeKey = "bigben-menu-size";
         flex: 1;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 9px;
+        /* Icon at the left edge, name beside it, so the icons stand in a
+           column down each side. */
+        justify-content: flex-start;
+        gap: 10px;
         min-height: 52px;
         box-sizing: border-box;
         padding: 8px 10px;
-        text-align: center;
+        text-align: left;
         font: 700 17px/1.2 Bitter, Georgia, serif;
         color: #f0e8dc;
         text-decoration: none;
