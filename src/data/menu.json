@@ -841,6 +841,18 @@
         },
         {
           "name": {
+            "de": "Galliano",
+            "en": "Galliano"
+          },
+          "note": {
+            "de": "2 cl",
+            "en": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Kahlúa",
             "en": "Kahlúa"
           },
