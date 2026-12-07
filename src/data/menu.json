@@ -813,6 +813,18 @@
         },
         {
           "name": {
+            "de": "Baileys",
+            "en": "Baileys"
+          },
+          "note": {
+            "de": "2 cl",
+            "en": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Cointreau",
             "en": "Cointreau"
           },
