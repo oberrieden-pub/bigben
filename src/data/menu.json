@@ -781,6 +781,18 @@
         },
         {
           "name": {
+            "de": "Martini",
+            "en": "Martini"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Amarula",
             "en": "Amarula"
           },
@@ -819,6 +831,18 @@
           "name": {
             "de": "Frangelico",
             "en": "Frangelico"
+          },
+          "note": {
+            "de": "2 cl",
+            "en": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kahlúa",
+            "en": "Kahlúa"
           },
           "note": {
             "de": "2 cl",
