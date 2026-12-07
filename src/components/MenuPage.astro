@@ -12,8 +12,10 @@
 
    One language per page, with the switch to the other where the site has
    it: a flag chip at the right of the maroon top bar. Opposite it, at the
-   left, A− and A+ set the text size, which the browser
-   remembers. Every name, note and title falls back to the other language
+   left, the main site's three-bar section menu lists the menu's sections
+   (beer, wine, spirits, food...) and jumps to each, for a card too long to
+   scroll through. A− and A+ float at the foot of the screen and set the
+   text size, which the browser remembers. Every name, note and title falls back to the other language
    when it has none in this one, so nothing is ever blank; the fallback text
    carries its own lang attribute.
 
@@ -58,6 +60,24 @@ const pick = (t?: Text): [string, "en" | "de"] => {
 };
 const has = (t?: Text) => pick(t)[0] !== "";
 
+// An id for each section, for the section menu: from the English title
+// (else the German), so the same on both language pages. "Soft drinks"
+// becomes "soft-drinks"; a clash gets a number.
+const used = new Set<string>();
+const slug = (t: Text, i: number) => {
+  const base =
+    (t.en?.trim() || t.de?.trim() || "")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `section-${i + 1}`;
+  let id = base;
+  for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+};
+
 const sections = (menu.sections as Section[]).map((s, i) => {
   if (!has(s?.title)) throw new Error(`menu.json: section ${i + 1} has no title`);
   if (!Array.isArray(s.items)) throw new Error(`menu.json: section "${pick(s.title)[0]}" has no items list`);
@@ -73,7 +93,7 @@ const sections = (menu.sections as Section[]).map((s, i) => {
     .map((it) => ({ ...it, had: (it.options?.length ?? 0) > 0, options: (it.options ?? []).filter((o) => o.available !== false) }))
     .filter((it) => !it.had || it.options.length > 0);
   return { ...s, items };
-}).filter((s) => s.items.length > 0);
+}).filter((s) => s.items.length > 0).map((s, i) => ({ ...s, id: slug(s.title, i) }));
 if (sections.length === 0) throw new Error("menu.json: nothing to show");
 
 const priced = sections.some((s) => s.items.some((it) => it.price?.trim() || it.options.some((o) => o.price?.trim())));
@@ -90,6 +110,7 @@ const copy = {
     follow: "Follow us",
     switchTo: "Deutsch",
     switchHref: "/menu/de",
+    sections: "Sections",
     size: "Text size",
     smaller: "Smaller text",
     larger: "Larger text",
@@ -102,6 +123,7 @@ const copy = {
     follow: "Folgen Sie uns",
     switchTo: "English",
     switchHref: "/menu",
+    sections: "Abschnitte",
     size: "Schriftgrösse",
     smaller: "Kleinere Schrift",
     larger: "Grössere Schrift",
@@ -165,7 +187,9 @@ const sizeKey = "bigben-menu-size";
         margin: 0 auto;
         background: #fbf7f0;
         box-sizing: border-box;
-        padding-bottom: 32px;
+        /* Room below the footer for the floating size buttons, so the last
+           line can always be scrolled clear of them. */
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       }
       /* The main site's top bar, copied rather than imported (this page does
          not load site.css): the signboard maroon, the wordmark in the
@@ -215,20 +239,101 @@ const sizeKey = "bigben-menu-size";
       @media (max-width: 700px) {
         .chip { padding: 11px 14px }
       }
-      /* Text size, for anyone who finds the card hard to read in a dim pub:
-         a small A and a large A, as in reader apps, with a minus and a plus
-         so what they do is plain at a glance, in a chip like the
-         language one and opposite it, so it is always to hand and never
-         covers a price. It zooms the menu, not the bar. Hidden until the
-         script below wires it up, so it never shows as a dead control. */
-      .size {
-        grid-column: 1;
-        grid-row: 1;
-        justify-self: start;
-        display: inline-flex;
+      /* The section menu: the main site's (SectionNav.astro, site.css),
+         copied like the top bar. A <details>, so it opens, closes and
+         takes the keyboard with no script; the script below adds closing
+         on a jump, on Escape and on a click away, and jumps without
+         putting #beer on the end of the address. */
+      .navmenu { grid-column: 1; grid-row: 1; justify-self: start; position: relative }
+      .navmenu summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        box-sizing: border-box;
+        border-radius: 4px;
         background: #5e2129;
         border: 1px solid #7a343d;
+      }
+      .navmenu summary::-webkit-details-marker { display: none }
+      .navmenu summary:hover { border-color: #ddba7a }
+      .navmenu summary:focus-visible { outline: 2px solid #ddba7a; outline-offset: 2px }
+      .bars, .bars::before, .bars::after {
+        display: block;
+        width: 16px;
+        height: 2px;
+        border-radius: 1px;
+        background: #f0e8dc;
+      }
+      .bars { position: relative }
+      .bars::before, .bars::after { content: ""; position: absolute; left: 0 }
+      .bars::before { top: -5px }
+      .bars::after { top: 5px }
+      .navmenu[open] .bars { background: transparent }
+      .navmenu[open] .bars::before { top: 0; transform: rotate(45deg) }
+      .navmenu[open] .bars::after { top: 0; transform: rotate(-45deg) }
+      .navpanel {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        z-index: 11;
+        width: min(74vw, 260px);
+        box-sizing: border-box;
+        padding: 5px;
+        background: #531c23;
+        border: 1px solid #7a343d;
+        border-radius: 6px;
+        /* A long menu has many sections: cap the panel to the screen and
+           let it scroll rather than run off the bottom. */
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .34);
+      }
+      .navpanel li { padding: 0; border: 0 }
+      .navpanel a {
+        display: block;
+        padding: 6px 12px;
         border-radius: 4px;
+        font: 700 17px/1.35 Bitter, Georgia, serif;
+        letter-spacing: -.01em;
+        color: #f0e8dc;
+        text-decoration: none;
+      }
+      .navpanel a:hover { background: #5e2129; color: #ddba7a }
+      .navpanel a:focus-visible { outline: 2px solid #ddba7a; outline-offset: -2px }
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      /* Text size, for anyone who finds the card hard to read in a dim pub:
+         a small A and a large A, as in reader apps, with a minus and a plus
+         so what they do is plain at a glance. They float at the foot of
+         the screen, in the middle, where on most lines they sit over the
+         dotted leader rather than a name or a price, and the card leaves
+         room below its last line. It zooms the menu, not the bar. Hidden
+         until the script below wires it up, so it never shows as a dead
+         control. */
+      .size {
+        position: fixed;
+        left: 50%;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 9;
+        display: inline-flex;
+        background: #531c23;
+        border: 1px solid #7a343d;
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
       }
       .size[hidden] { display: none }
       .size button {
@@ -255,7 +360,7 @@ const sizeKey = "bigben-menu-size";
       h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
       main { padding: 0 20px }
 
-      section { margin-top: 28px }
+      section { margin-top: 28px; scroll-margin-top: 80px }
       h2 {
         margin: 0 0 10px;
         padding-bottom: 6px;
@@ -288,12 +393,23 @@ const sizeKey = "bigben-menu-size";
   <body>
     <div class="card">
       <div class="topbar">
-        <div class="size" role="group" aria-label={copy.size} hidden>
-          <button type="button" aria-label={copy.smaller} title={copy.smaller}><span>A</span><span class="sign" aria-hidden="true">−</span></button>
-          <button type="button" aria-label={copy.larger} title={copy.larger}><span>A</span><span class="sign" aria-hidden="true">+</span></button>
-        </div>
+        <details class="navmenu">
+          <summary><span class="bars" aria-hidden="true"></span><span class="vh">{copy.sections}</span></summary>
+          <nav class="navpanel" aria-label={copy.sections}>
+            <ul>
+              {sections.map((s) => {
+                const [title, tl] = pick(s.title);
+                return <li><a href={`#${s.id}`} lang={as(tl)}>{title}</a></li>;
+              })}
+            </ul>
+          </nav>
+        </details>
         <span class="topmark">Big Ben<br />Pub</span>
         <a class="chip" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
+      </div>
+      <div class="size" role="group" aria-label={copy.size} hidden>
+        <button type="button" aria-label={copy.smaller} title={copy.smaller}><span>A</span><span class="sign" aria-hidden="true">−</span></button>
+        <button type="button" aria-label={copy.larger} title={copy.larger}><span>A</span><span class="sign" aria-hidden="true">+</span></button>
       </div>
       <div class="text">
       <header>
@@ -303,7 +419,7 @@ const sizeKey = "bigben-menu-size";
         {sections.map((s) => {
           const [title, tl] = pick(s.title);
           return (
-            <section>
+            <section id={s.id}>
               <h2 lang={as(tl)}>{title}</h2>
               <ul>
                 {s.items.map((it) => {
@@ -377,6 +493,41 @@ const sizeKey = "bigben-menu-size";
       up.addEventListener("click", () => step(1));
       show();
       box.hidden = false;
+    </script>
+    <script is:inline>
+      // The section menu works as plain links with no script. This closes
+      // it after a jump, on Escape and on a click away, and does the jump
+      // itself: to just below the top bar, at any text size, and without
+      // adding #beer to the address, which stays /menu as printed.
+      (() => {
+        const m = document.querySelector(".navmenu");
+        const shut = () => m.removeAttribute("open");
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+        m.querySelectorAll("a").forEach((a) =>
+          a.addEventListener("click", (e) => {
+            const target = document.getElementById(a.getAttribute("href").slice(1));
+            shut();
+            if (!target) return;
+            e.preventDefault();
+            const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+            const top = window.scrollY + target.getBoundingClientRect().top - bar - 8;
+            window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+            // For keyboards and screen readers, carry on from the heading.
+            const h = target.querySelector("h2");
+            h.tabIndex = -1;
+            h.focus({ preventScroll: true });
+          }),
+        );
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && m.open) {
+            shut();
+            m.querySelector("summary").focus();
+          }
+        });
+        document.addEventListener("click", (e) => {
+          if (m.open && !m.contains(e.target)) shut();
+        });
+      })();
     </script>
   </body>
 </html>
