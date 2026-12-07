@@ -124,9 +124,10 @@ const copy = {
   en: {
     title: "Big Ben Pub · Menu",
     heading: "Menu",
-    prices: "Prices in CHF",
+    prices: "Prices in CHF, including VAT.",
     terms: "Subject to availability and change.",
     allergens: "Ask us about allergens.",
+    ages: "No beer, wine or cider under 16; no spirits, aperitifs or alcopops under 18.",
     follow: "Follow us",
     switchTo: "Deutsch",
     switchHref: "/menu/de",
@@ -140,9 +141,10 @@ const copy = {
   de: {
     title: "Big Ben Pub · Karte",
     heading: "Karte",
-    prices: "Preise in CHF",
+    prices: "Preise in CHF, inkl. MwSt.",
     terms: "Je nach Verfügbarkeit, Änderungen vorbehalten.",
     allergens: "Fragen Sie uns nach Allergenen.",
+    ages: "Kein Bier, Wein oder Most unter 16, keine Spirituosen, Aperitifs oder Alcopops unter 18 Jahren.",
     follow: "Folgen Sie uns",
     switchTo: "English",
     switchHref: "/menu",
@@ -572,6 +574,7 @@ const homes = { en: "/menu", de: "/menu/de" };
         {priced && <p>{copy.prices}</p>}
         <p>{copy.terms}</p>
         <p>{copy.allergens}</p>
+        <p>{copy.ages}</p>
         <p class="site"><a href="/follow"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
       </footer>
       </div>

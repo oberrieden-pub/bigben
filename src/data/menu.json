@@ -15,8 +15,26 @@
             "de": "richtig gezapft, etwas Geduld bitte",
             "en": "poured properly, so please be patient"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Half Pint 28,4 cl",
+                "en": "Half pint 28.4 cl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Pint 56,8 cl",
+                "en": "Pint 56.8 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
@@ -24,8 +42,8 @@
             "en": "Swiss craft beers"
           },
           "note": {
-            "de": "",
-            "en": ""
+            "de": "Flasche 33 cl",
+            "en": "33 cl bottle"
           },
           "price": "99.99",
           "available": true
@@ -288,8 +306,8 @@
             "en": "Gin"
           },
           "note": {
-            "de": "",
-            "en": ""
+            "de": "4 cl",
+            "en": "4 cl"
           },
           "price": "99.99",
           "available": true
@@ -300,8 +318,8 @@
             "en": "Vodka"
           },
           "note": {
-            "de": "",
-            "en": ""
+            "de": "4 cl",
+            "en": "4 cl"
           },
           "price": "99.99",
           "available": true
@@ -312,8 +330,8 @@
             "en": "Rum"
           },
           "note": {
-            "de": "",
-            "en": ""
+            "de": "4 cl",
+            "en": "4 cl"
           },
           "price": "99.99",
           "available": true
@@ -332,8 +350,8 @@
             "en": "Single malts"
           },
           "note": {
-            "de": "",
-            "en": ""
+            "de": "4 cl",
+            "en": "4 cl"
           },
           "price": "99.99",
           "available": true
@@ -352,8 +370,8 @@
             "en": "Soft drinks"
           },
           "note": {
-            "de": "selbstverständlich",
-            "en": "with ice and a slice (optional)"
+            "de": "3 dl, selbstverständlich",
+            "en": "3 dl, with ice and a slice (optional)"
           },
           "price": "99.99",
           "available": true
