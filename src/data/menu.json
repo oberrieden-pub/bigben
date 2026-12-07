@@ -656,20 +656,46 @@
               },
               "price": "99.99",
               "available": true
+            },
+            {
+              "name": {
+                "de": "Green Spot",
+                "en": "Green Spot"
+              },
+              "price": "99.99",
+              "available": true
             }
           ]
         },
         {
           "name": {
-            "de": "Ballantine's",
-            "en": "Ballantine's"
+            "de": "Blended Scotch",
+            "en": "Blended Scotch"
           },
           "note": {
-            "de": "Blended Scotch, 2 cl",
-            "en": "Blended Scotch, 2 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Ballantine's",
+                "en": "Ballantine's"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Johnnie Walker Red Label",
+                "en": "Johnnie Walker Red Label"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
