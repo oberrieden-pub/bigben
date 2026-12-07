@@ -777,6 +777,38 @@
     },
     {
       "title": {
+        "de": "Alkoholfreies Bier",
+        "en": "Alcohol-free beer"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Guinness 0.0",
+            "en": "Guinness 0.0"
+          },
+          "note": {
+            "de": "Stout",
+            "en": "Stout"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Birra Moretti Zero",
+            "en": "Birra Moretti Zero"
+          },
+          "note": {
+            "de": "Lager",
+            "en": "Lager"
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
         "de": "Alkoholfreie Getränke",
         "en": "Soft drinks"
       },
@@ -818,18 +850,6 @@
               "available": true
             }
           ]
-        },
-        {
-          "name": {
-            "de": "Birra Moretti Zero",
-            "en": "Birra Moretti Zero"
-          },
-          "note": {
-            "de": "Alkoholfreies Bier",
-            "en": "Alcohol-free beer"
-          },
-          "price": "99.99",
-          "available": true
         }
       ]
     },
