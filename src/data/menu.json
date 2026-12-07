@@ -32,6 +32,18 @@
         },
         {
           "name": {
+            "de": "Hürlimann Lager",
+            "en": "Hürlimann Lager"
+          },
+          "note": {
+            "de": "5 dl",
+            "en": "5 dl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Valaisanne Dunkel",
             "en": "Valaisanne Dunkel"
           },
