@@ -69,7 +69,8 @@ const has = (t?: Text) => pick(t)[0] !== "";
 // An id for each section, for the section menu: from the English title
 // (else the German), so the same on both language pages. "Soft drinks"
 // becomes "soft-drinks"; a clash gets a number.
-const used = new Set<string>();
+// "overview" is the top of the page (the section menu's first entry).
+const used = new Set<string>(["overview"]);
 const slug = (t: Text, i: number) => {
   const base =
     (t.en?.trim() || t.de?.trim() || "")
@@ -130,6 +131,7 @@ const copy = {
     switchHref: "/menu/de",
     sections: "Sections",
     contents: "Contents",
+    overview: "Overview",
     size: "Text size",
     smaller: "Smaller text",
     larger: "Larger text",
@@ -144,6 +146,7 @@ const copy = {
     switchHref: "/menu",
     sections: "Abschnitte",
     contents: "Inhalt",
+    overview: "Übersicht",
     size: "Schriftgrösse",
     smaller: "Kleinere Schrift",
     larger: "Grössere Schrift",
@@ -328,6 +331,9 @@ const sizeKey = "bigben-menu-size";
       }
       .navpanel a:hover { background: #5e2129; color: #ddba7a }
       .navpanel :global(.micon) { width: 20px; height: 20px; flex: none }
+      /* Overview, first: back to the heading and the contents buttons. A
+         line sets it apart from the sections. */
+      .navpanel li.overview { margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid #7a343d }
       .navpanel a:focus-visible { outline: 2px solid #ddba7a; outline-offset: -2px }
       .vh {
         position: absolute;
@@ -475,6 +481,11 @@ const sizeKey = "bigben-menu-size";
           <summary><span class="bars" aria-hidden="true"></span><span class="vh">{copy.sections}</span></summary>
           <nav class="navpanel" aria-label={copy.sections}>
             <ul>
+              <li class="overview">
+                <a href="#overview">
+                  <svg class="micon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg><span>{copy.overview}</span>
+                </a>
+              </li>
               {sections.map((s) => {
                 const [title, tl] = pick(s.title);
                 return <li><a href={`#${s.id}`}><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></a></li>;
@@ -490,7 +501,7 @@ const sizeKey = "bigben-menu-size";
         <button type="button" aria-label={copy.larger} title={copy.larger}><span>A</span><span class="sign" aria-hidden="true">+</span></button>
       </div>
       <div class="text">
-      <header>
+      <header id="overview">
         <h1>{copy.heading}</h1>
         <nav class="contents" aria-label={copy.contents}>
           <ul>
@@ -640,7 +651,7 @@ const sizeKey = "bigben-menu-size";
             }
             window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
             // For keyboards and screen readers, carry on from the heading.
-            const h = target.querySelector("h2");
+            const h = target.querySelector("h1, h2");
             h.tabIndex = -1;
             h.focus({ preventScroll: true });
           }),
