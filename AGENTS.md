@@ -457,6 +457,10 @@ saves: pull before working, and do not "tidy" them away.
   file. A section with no `icon` gets one from its title by the file's
   `auto` list. Never remove or rename an icon a section in `menu.json`
   uses: the build would fail on it.
+- The icon also sets a section's colour (`tintOf` in `MenuPage.astro`): the
+  soft drinks and coffee icons make it green, for alcohol-free, and the food
+  icon amber. So alcohol-free beer keeps the soft drinks icon on purpose;
+  giving it the beer icon would turn it maroon like the alcoholic beers.
 
 `menu-editor/README.md` has the setup, who can edit, the keys, and what to
 do when a save fails.

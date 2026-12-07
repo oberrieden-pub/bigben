@@ -113,6 +113,13 @@ const sections = (menu.sections as Section[]).map((s, i) => {
     .filter((it) => !it.had || it.options.length > 0);
   return { ...s, items };
 }).filter((s) => s.items.length > 0).map((s, i) => ({ ...s, id: slug(s.title, i), icon: iconOf(s) }));
+
+// A colour of their own for the alcohol-free sections (green) and the food
+// (amber), so both stand apart from the drinks at a glance. Follows the
+// section's icon, so the editor needs nothing new: a section with the soft
+// drinks or coffee icon is green, one with the food icon amber.
+const tints: Record<string, string> = { soft: "free", coffee: "free", food: "food" };
+const tintOf = (icon: string) => tints[icon];
 if (sections.length === 0) throw new Error("menu.json: nothing to show");
 
 const priced = sections.some((s) => s.items.some((it) => it.price?.trim() || it.options.some((o) => o.price?.trim())));
@@ -483,6 +490,28 @@ const homes = { en: "/menu", de: "/menu/de" };
       .types .name { font-size: 16px }
       .types .price { font-size: 15px }
 
+      /* The tinted sections (tintOf above): a pale panel, the heading, its
+         rule and icon in the deep shade, and the contents button to match.
+         The panel reaches 12px into the margin so the text stays in line
+         with the other sections. */
+      section.free, section.food {
+        margin-left: -12px;
+        margin-right: -12px;
+        padding: 10px 12px 6px;
+        border-radius: 8px;
+      }
+      section.free { background: #eaf2e4; --deep: #2e5b37; --rule: #cfdfc5 }
+      section.food { background: #f6e7cc; --deep: #87460f; --rule: #e6d0a8 }
+      section.free h2, section.food h2 { color: var(--deep); border-bottom-color: var(--deep) }
+      section.free h2 :global(.micon), section.food h2 :global(.micon) { color: var(--deep) }
+      section.free li, section.food li { border-bottom-color: var(--rule) }
+      section.free li:last-child, section.food li:last-child { border-bottom: 0 }
+      section.free .types, section.food .types { border-left-color: var(--rule) }
+      .contents a.free { background: #2e5b37; border-color: #457a4f }
+      .contents a.free .disc { color: #2e5b37 }
+      .contents a.food { background: #87460f; border-color: #a5622a }
+      .contents a.food .disc { color: #87460f }
+
       footer { padding: 28px 20px 0; text-align: center; font-size: 13px; color: #6e5440 }
       footer p { margin: 0 0 4px }
       .site { margin-top: 18px; font: 600 16px/1.3 Cabin, system-ui, sans-serif }
@@ -523,7 +552,7 @@ const homes = { en: "/menu", de: "/menu/de" };
           <ul>
             {sections.map((s) => {
               const [title, tl] = pick(s.title);
-              return <li><a href={`#${s.id}`}><span class="disc"><MenuIcon name={s.icon} /></span><span lang={as(tl)}>{title}</span></a></li>;
+              return <li><a href={`#${s.id}`} class={tintOf(s.icon)}><span class="disc"><MenuIcon name={s.icon} /></span><span lang={as(tl)}>{title}</span></a></li>;
             })}
           </ul>
         </nav>
@@ -532,7 +561,7 @@ const homes = { en: "/menu", de: "/menu/de" };
         {sections.map((s) => {
           const [title, tl] = pick(s.title);
           return (
-            <section id={s.id}>
+            <section id={s.id} class={tintOf(s.icon)}>
               <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
               <ul>
                 {s.items.map((it) => {
