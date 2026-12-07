@@ -126,6 +126,7 @@ const copy = {
     heading: "Menu",
     prices: "Prices in CHF",
     terms: "Subject to availability and change.",
+    allergens: "Ask us about allergens.",
     follow: "Follow us",
     switchTo: "Deutsch",
     switchHref: "/menu/de",
@@ -141,6 +142,7 @@ const copy = {
     heading: "Karte",
     prices: "Preise in CHF",
     terms: "Je nach Verfügbarkeit, Änderungen vorbehalten.",
+    allergens: "Fragen Sie uns nach Allergenen.",
     follow: "Folgen Sie uns",
     switchTo: "English",
     switchHref: "/menu",
@@ -158,6 +160,12 @@ const copy = {
 // across visits and when switching language.
 const sizes = [0.9, 1, 1.2, 1.4, 1.6];
 const sizeKey = "bigben-menu-size";
+
+// The language a guest last chose with the chip, kept in the browser: the
+// next scan of the table code (always /menu) opens the menu in it. Only the
+// chip sets it, so the default stays English for everyone else.
+const langKey = "bigben-menu-lang";
+const homes = { en: "/menu", de: "/menu/de" };
 ---
 
 <html lang={lang === "de" ? "de-CH" : "en"}>
@@ -168,9 +176,13 @@ const sizeKey = "bigben-menu-size";
     <title>{copy.title}</title>
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script is:inline define:vars={{ sizes, sizeKey }}>
-      // Before the first paint, so a chosen size never flashes the default.
+    <script is:inline define:vars={{ sizes, sizeKey, langKey, homes, lang }}>
+      // Before the first paint, so a chosen size never flashes the default,
+      // and the other language's page is fetched at once if that is the one
+      // this guest chose last time.
       try {
+        const want = localStorage.getItem(langKey);
+        if (want !== lang && homes[want]) location.replace(homes[want]);
         const z = Number(localStorage.getItem(sizeKey));
         if (sizes.includes(z)) document.documentElement.style.setProperty("--menu-zoom", String(z));
       } catch {}
@@ -330,6 +342,8 @@ const sizeKey = "bigben-menu-size";
         text-decoration: none;
       }
       .navpanel a:hover { background: #5e2129; color: #ddba7a }
+      /* You are here: the section being read when the menu was opened. */
+      .navpanel a[aria-current] { background: #5e2129; color: #ddba7a; box-shadow: inset 3px 0 0 #ddba7a }
       .navpanel :global(.micon) { width: 20px; height: 20px; flex: none }
       /* Overview, first: back to the heading and the contents buttons. A
          line sets it apart from the sections. */
@@ -494,7 +508,7 @@ const sizeKey = "bigben-menu-size";
           </nav>
         </details>
         <span class="topmark">Big Ben<br />Pub</span>
-        <a class="chip" href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
+        <a class="chip" data-lang={other} href={copy.switchHref} hreflang={other} lang={other === "de" ? "de-CH" : "en"}><Flag lang={other} />{copy.switchTo}</a>
       </div>
       <div class="size" role="group" aria-label={copy.size} hidden>
         <button type="button" aria-label={copy.smaller} title={copy.smaller}><span>A</span><span class="sign" aria-hidden="true">−</span></button>
@@ -557,6 +571,7 @@ const sizeKey = "bigben-menu-size";
       <footer>
         {priced && <p>{copy.prices}</p>}
         <p>{copy.terms}</p>
+        <p>{copy.allergens}</p>
         <p class="site"><a href="/follow"><Icon name="instagram" /><Icon name="facebook" />{copy.follow}</a></p>
       </footer>
       </div>
@@ -664,6 +679,29 @@ const sizeKey = "bigben-menu-size";
         });
         document.addEventListener("click", (e) => {
           if (m.open && !m.contains(e.target)) shut();
+        });
+
+        // You are here: when the menu opens, the section being read is
+        // marked in it (Overview above the first section; the last one once
+        // the page has run out beneath it).
+        const links = [...m.querySelectorAll(".navpanel a")];
+        const places = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+        m.addEventListener("toggle", () => {
+          if (!m.open) return;
+          const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+          let here = 0;
+          places.forEach((p, i) => {
+            if (p && p.getBoundingClientRect().top <= bar + 24) here = i;
+          });
+          if (window.scrollY > 0 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2 && !card.style.marginBottom) here = places.length - 1;
+          links.forEach((a, i) => (i === here ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+        });
+
+        // The language chip remembers the choice (see the head).
+        document.querySelector(".chip").addEventListener("click", (e) => {
+          try {
+            localStorage.setItem("bigben-menu-lang", e.currentTarget.dataset.lang);
+          } catch {}
         });
       })();
     </script>
