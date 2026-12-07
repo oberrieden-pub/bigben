@@ -2,8 +2,8 @@
   "sections": [
     {
       "title": {
-        "de": "An der Bar",
-        "en": "On the bar"
+        "de": "Bier",
+        "en": "Beer"
       },
       "items": [
         {
@@ -29,7 +29,15 @@
           },
           "price": "99.99",
           "available": true
-        },
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Wein",
+        "en": "Wine"
+      },
+      "items": [
         {
           "name": {
             "de": "Offene Weine",
@@ -41,7 +49,59 @@
           },
           "price": "99.99",
           "available": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Spirituosen",
+        "en": "Spirits"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Gin",
+            "en": "Gin"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
         },
+        {
+          "name": {
+            "de": "Wodka",
+            "en": "Vodka"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Rum",
+            "en": "Rum"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Whisky",
+        "en": "Whisky"
+      },
+      "items": [
         {
           "name": {
             "de": "Single Malts",
@@ -53,7 +113,15 @@
           },
           "price": "99.99",
           "available": true
-        },
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Alkoholfreie Getränke",
+        "en": "Soft drinks"
+      },
+      "items": [
         {
           "name": {
             "de": "Alkoholfreies",
