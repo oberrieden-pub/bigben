@@ -239,6 +239,38 @@
     },
     {
       "title": {
+        "de": "Alkoholfreies Bier",
+        "en": "Alcohol-free beer"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Guinness 0.0",
+            "en": "Guinness 0.0"
+          },
+          "note": {
+            "de": "Stout, Dose",
+            "en": "Stout, can"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Birra Moretti Zero",
+            "en": "Birra Moretti Zero"
+          },
+          "note": {
+            "de": "Lager",
+            "en": "Lager"
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
         "de": "Rotwein",
         "en": "Red wine"
       },
@@ -891,38 +923,6 @@
           "note": {
             "de": "Brandy, 2 cl",
             "en": "Brandy, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        }
-      ]
-    },
-    {
-      "title": {
-        "de": "Alkoholfreies Bier",
-        "en": "Alcohol-free beer"
-      },
-      "items": [
-        {
-          "name": {
-            "de": "Guinness 0.0",
-            "en": "Guinness 0.0"
-          },
-          "note": {
-            "de": "Stout, Dose",
-            "en": "Stout, can"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Birra Moretti Zero",
-            "en": "Birra Moretti Zero"
-          },
-          "note": {
-            "de": "Lager",
-            "en": "Lager"
           },
           "price": "99.99",
           "available": true
