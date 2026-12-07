@@ -549,6 +549,32 @@ const sizeKey = "bigben-menu-size";
         const m = document.querySelector(".navmenu");
         const shut = () => m.removeAttribute("open");
         const calm = matchMedia("(prefers-reduced-motion: reduce)");
+        const card = document.querySelector(".card");
+        // The space a jump added below the card (see below) lasts only while
+        // it is needed: once the reader scrolls back up far enough that it
+        // is out of sight, it goes, so scrolling down again ends at the
+        // card's normal edge. Taking it away then moves nothing on screen.
+        // It is watched only after the jump has arrived (or 1.5 s, if a
+        // finger stopped it on the way), not while the page glides there.
+        let landing = null;
+        let armed = false;
+        let failsafe = 0;
+        const settle = () => {
+          clearTimeout(failsafe);
+          armed = true;
+        };
+        window.addEventListener("scroll", () => {
+          if (!card.style.marginBottom) return;
+          if (!armed) {
+            if (Math.abs(window.scrollY - landing) < 2) settle();
+            return;
+          }
+          const extra = parseFloat(card.style.marginBottom);
+          if (window.scrollY <= document.documentElement.scrollHeight - window.innerHeight - extra) {
+            card.style.marginBottom = "";
+            armed = false;
+          }
+        }, { passive: true });
         document.querySelectorAll(".navpanel a, .contents a").forEach((a) =>
           a.addEventListener("click", (e) => {
             const target = document.getElementById(a.getAttribute("href").slice(1));
@@ -560,12 +586,17 @@ const sizeKey = "bigben-menu-size";
             // the page gets maroon space below the card, so the section
             // still comes to the top. Scrolling down without a jump never
             // meets it.
-            const card = document.querySelector(".card");
             card.style.marginBottom = "";
+            armed = false;
+            clearTimeout(failsafe);
             const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
-            const top = window.scrollY + target.getBoundingClientRect().top - bar - 8;
+            const top = Math.round(window.scrollY + target.getBoundingClientRect().top - bar - 8);
             const short = top - (document.documentElement.scrollHeight - window.innerHeight);
-            if (short > 0) card.style.marginBottom = `${Math.ceil(short)}px`;
+            if (short > 0) {
+              card.style.marginBottom = `${Math.ceil(short)}px`;
+              landing = top;
+              failsafe = setTimeout(settle, 1500);
+            }
             window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
             // For keyboards and screen readers, carry on from the heading.
             const h = target.querySelector("h2");
