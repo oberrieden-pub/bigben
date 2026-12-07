@@ -470,8 +470,11 @@ const homes = { en: "/menu", de: "/menu/de" };
       section { margin-top: 28px; scroll-margin-top: 80px }
       /* Each section's heading, with a button at the right back up to the
          contents, so a phone never has to scroll the whole card back. The
-         rule under the heading runs under the button too. */
+         rule under the heading runs under the button too. On a phone it is
+         a round arrow, so the heading keeps the width; where there is room
+         (the heading row 400px or wider, after A+) it says "Menu" as well. */
       .head {
+        container-type: inline-size;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -494,19 +497,25 @@ const homes = { en: "/menu", de: "/menu/de" };
         flex: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 4px;
-        min-height: 34px;
+        width: 34px;
+        height: 34px;
         box-sizing: border-box;
-        padding: 0 11px 0 8px;
         border-radius: 17px;
         font: 600 15px/1 Cabin, system-ui, sans-serif;
         color: #f0e8dc;
         text-decoration: none;
         background: var(--deep, #531c23);
       }
-      .up svg { width: 17px; height: 17px }
-      /* A finger-sized target around the pill, bigger than it looks. */
-      .up::after { content: ""; position: absolute; inset: -6px -4px }
+      .up svg { width: 18px; height: 18px; flex: none }
+      .up span { display: none }
+      @container (min-width: 400px) {
+        .up { width: auto; padding: 0 12px 0 9px }
+        .up span { display: inline }
+      }
+      /* A finger-sized target around the button, bigger than it looks. */
+      .up::after { content: ""; position: absolute; inset: -6px }
       .up:hover { color: #ddba7a }
       .up:focus-visible { outline: 2px solid var(--deep, #531c23); outline-offset: 2px }
       ul { list-style: none; margin: 0; padding: 0 }
@@ -599,7 +608,7 @@ const homes = { en: "/menu", de: "/menu/de" };
             <section id={s.id} class={tintOf(s.icon)}>
               <div class="head">
                 <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
-                <a class="up" href="#overview" aria-label={copy.backLabel}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>{copy.back}</a>
+                <a class="up" href="#overview" aria-label={copy.backLabel} title={copy.backLabel}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg><span>{copy.back}</span></a>
               </div>
               <ul>
                 {s.items.map((it) => {
