@@ -141,6 +141,8 @@ const copy = {
     sections: "Sections",
     contents: "Contents",
     overview: "Overview",
+    back: "Menu",
+    backLabel: "Back to the top of the menu",
     size: "Text size",
     smaller: "Smaller text",
     larger: "Larger text",
@@ -158,6 +160,8 @@ const copy = {
     sections: "Abschnitte",
     contents: "Inhalt",
     overview: "Übersicht",
+    back: "Karte",
+    backLabel: "Zurück zum Anfang der Karte",
     size: "Schriftgrösse",
     smaller: "Kleinere Schrift",
     larger: "Grössere Schrift",
@@ -464,16 +468,47 @@ const homes = { en: "/menu", de: "/menu/de" };
       .disc :global(.micon) { width: 22px; height: 22px }
       .contents a:focus-visible { outline: 2px solid #531c23; outline-offset: 2px }
       section { margin-top: 28px; scroll-margin-top: 80px }
-      h2 {
+      /* Each section's heading, with a button at the right back up to the
+         contents, so a phone never has to scroll the whole card back. The
+         rule under the heading runs under the button too. */
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         margin: 0 0 10px;
         padding-bottom: 6px;
-        border-bottom: 2px solid #531c23;
+        border-bottom: 2px solid var(--deep, #531c23);
+      }
+      h2 {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
         font: 700 22px/1.25 Bitter, Georgia, serif;
         display: flex;
         align-items: center;
         gap: 9px;
       }
       h2 :global(.micon) { width: 26px; height: 26px; flex: none; color: #531c23 }
+      .up {
+        position: relative;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 34px;
+        box-sizing: border-box;
+        padding: 0 11px 0 8px;
+        border-radius: 17px;
+        font: 600 15px/1 Cabin, system-ui, sans-serif;
+        color: #f0e8dc;
+        text-decoration: none;
+        background: var(--deep, #531c23);
+      }
+      .up svg { width: 17px; height: 17px }
+      /* A finger-sized target around the pill, bigger than it looks. */
+      .up::after { content: ""; position: absolute; inset: -6px -4px }
+      .up:hover { color: #ddba7a }
+      .up:focus-visible { outline: 2px solid var(--deep, #531c23); outline-offset: 2px }
       ul { list-style: none; margin: 0; padding: 0 }
       li { padding: 9px 0; border-bottom: 1px solid #e8dcc8 }
       li:last-child { border-bottom: 0 }
@@ -502,7 +537,7 @@ const homes = { en: "/menu", de: "/menu/de" };
       }
       section.free { background: #eaf2e4; --deep: #2e5b37; --rule: #cfdfc5 }
       section.food { background: #fbedc2; --deep: #7d5400; --rule: #ebd58e }
-      section.free h2, section.food h2 { color: var(--deep); border-bottom-color: var(--deep) }
+      section.free h2, section.food h2 { color: var(--deep) }
       section.free h2 :global(.micon), section.food h2 :global(.micon) { color: var(--deep) }
       section.free li, section.food li { border-bottom-color: var(--rule) }
       section.free li:last-child, section.food li:last-child { border-bottom: 0 }
@@ -562,7 +597,10 @@ const homes = { en: "/menu", de: "/menu/de" };
           const [title, tl] = pick(s.title);
           return (
             <section id={s.id} class={tintOf(s.icon)}>
-              <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
+              <div class="head">
+                <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
+                <a class="up" href="#overview" aria-label={copy.backLabel}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>{copy.back}</a>
+              </div>
               <ul>
                 {s.items.map((it) => {
                   const [name, nl] = pick(it.name);
@@ -674,7 +712,7 @@ const homes = { en: "/menu", de: "/menu/de" };
             armed = false;
           }
         }, { passive: true });
-        document.querySelectorAll(".navpanel a, .contents a").forEach((a) =>
+        document.querySelectorAll(".navpanel a, .contents a, a.up").forEach((a) =>
           a.addEventListener("click", (e) => {
             const target = document.getElementById(a.getAttribute("href").slice(1));
             shut();
