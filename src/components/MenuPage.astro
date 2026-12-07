@@ -180,6 +180,10 @@ const sizeKey = "bigben-menu-size";
          a short menu or on a tall screen. */
       body {
         margin: 0;
+        /* Room below the card for the floating size buttons, so the last
+           line can always be scrolled clear of them: maroon, below the
+           card, not more empty paper. */
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         background: #531c23;
         color: #531c23;
         font: 16px/1.5 system-ui, Arial, sans-serif;
@@ -189,9 +193,7 @@ const sizeKey = "bigben-menu-size";
         margin: 0 auto;
         background: #fbf7f0;
         box-sizing: border-box;
-        /* Room below the footer for the floating size buttons, so the last
-           line can always be scrolled clear of them. */
-        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 28px;
       }
       /* The main site's top bar, copied rather than imported (this page does
          not load site.css): the signboard maroon, the wordmark in the
@@ -555,14 +557,15 @@ const sizeKey = "bigben-menu-size";
             e.preventDefault();
             // A section near the end cannot scroll up to the bar: the page
             // runs out first. Only then, and only by as much as it needs,
-            // the card grows below the footer, so the section still comes
-            // to the top. Scrolling down without a jump never meets it.
+            // the page gets maroon space below the card, so the section
+            // still comes to the top. Scrolling down without a jump never
+            // meets it.
             const card = document.querySelector(".card");
-            card.style.paddingBottom = "";
+            card.style.marginBottom = "";
             const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
             const top = window.scrollY + target.getBoundingClientRect().top - bar - 8;
             const short = top - (document.documentElement.scrollHeight - window.innerHeight);
-            if (short > 0) card.style.paddingBottom = `${parseFloat(getComputedStyle(card).paddingBottom) + Math.ceil(short)}px`;
+            if (short > 0) card.style.marginBottom = `${Math.ceil(short)}px`;
             window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
             // For keyboards and screen readers, carry on from the heading.
             const h = target.querySelector("h2");
