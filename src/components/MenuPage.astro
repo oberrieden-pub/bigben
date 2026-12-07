@@ -111,6 +111,7 @@ const copy = {
     switchTo: "Deutsch",
     switchHref: "/menu/de",
     sections: "Sections",
+    contents: "Contents",
     size: "Text size",
     smaller: "Smaller text",
     larger: "Larger text",
@@ -124,6 +125,7 @@ const copy = {
     switchTo: "English",
     switchHref: "/menu",
     sections: "Abschnitte",
+    contents: "Inhalt",
     size: "Schriftgrösse",
     smaller: "Kleinere Schrift",
     larger: "Grössere Schrift",
@@ -360,6 +362,39 @@ const sizeKey = "bigben-menu-size";
       h1 { margin: 0; font: 700 34px/1.15 Bitter, Georgia, serif }
       main { padding: 0 20px }
 
+      /* Contents: every section as a big button, two to a row, at the top
+         of the card, so a long menu starts with where to go rather than a
+         scroll. The same jump as the section menu. Inside the zoomed part,
+         so A+ makes them bigger too. An odd last button takes the full
+         row. */
+      .contents ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 18px;
+        text-align: left;
+      }
+      .contents li { padding: 0; border: 0; display: flex }
+      .contents li:last-child:nth-child(odd) { grid-column: 1 / -1 }
+      .contents a {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        text-align: center;
+        font: 700 17px/1.2 Bitter, Georgia, serif;
+        color: #f0e8dc;
+        text-decoration: none;
+        background: #531c23;
+        border: 1px solid #7a343d;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+      }
+      .contents a:hover { color: #ddba7a }
+      .contents a:focus-visible { outline: 2px solid #531c23; outline-offset: 2px }
       section { margin-top: 28px; scroll-margin-top: 80px }
       h2 {
         margin: 0 0 10px;
@@ -414,6 +449,14 @@ const sizeKey = "bigben-menu-size";
       <div class="text">
       <header>
         <h1>{copy.heading}</h1>
+        <nav class="contents" aria-label={copy.contents}>
+          <ul>
+            {sections.map((s) => {
+              const [title, tl] = pick(s.title);
+              return <li><a href={`#${s.id}`} lang={as(tl)}>{title}</a></li>;
+            })}
+          </ul>
+        </nav>
       </header>
       <main>
         {sections.map((s) => {
@@ -495,15 +538,16 @@ const sizeKey = "bigben-menu-size";
       box.hidden = false;
     </script>
     <script is:inline>
-      // The section menu works as plain links with no script. This closes
-      // it after a jump, on Escape and on a click away, and does the jump
-      // itself: to just below the top bar, at any text size, and without
-      // adding #beer to the address, which stays /menu as printed.
+      // The section menu and the contents buttons work as plain links with
+      // no script. This closes the menu after a jump, on Escape and on a
+      // click away, and does the jump itself: to just below the top bar, at
+      // any text size, and without adding #beer to the address, which
+      // stays /menu as printed.
       (() => {
         const m = document.querySelector(".navmenu");
         const shut = () => m.removeAttribute("open");
         const calm = matchMedia("(prefers-reduced-motion: reduce)");
-        m.querySelectorAll("a").forEach((a) =>
+        document.querySelectorAll(".navpanel a, .contents a").forEach((a) =>
           a.addEventListener("click", (e) => {
             const target = document.getElementById(a.getAttribute("href").slice(1));
             shut();
