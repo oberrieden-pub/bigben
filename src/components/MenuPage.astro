@@ -115,9 +115,9 @@ const sections = (menu.sections as Section[]).map((s, i) => {
 }).filter((s) => s.items.length > 0).map((s, i) => ({ ...s, id: slug(s.title, i), icon: iconOf(s) }));
 
 // A colour of their own for the alcohol-free sections (green) and the food
-// (paprika), so both stand apart from the drinks at a glance. Follows the
+// (mustard), so both stand apart from the drinks at a glance. Follows the
 // section's icon, so the editor needs nothing new: a section with the soft
-// drinks or coffee icon is green, one with the food icon paprika.
+// drinks or coffee icon is green, one with the food icon mustard.
 const tints: Record<string, string> = { soft: "free", coffee: "free", food: "food" };
 const tintOf = (icon: string) => tints[icon];
 if (sections.length === 0) throw new Error("menu.json: nothing to show");
@@ -501,7 +501,7 @@ const homes = { en: "/menu", de: "/menu/de" };
         border-radius: 8px;
       }
       section.free { background: #eaf2e4; --deep: #2e5b37; --rule: #cfdfc5 }
-      section.food { background: #fde3cf; --deep: #a63a1a; --rule: #f3c6a6 }
+      section.food { background: #fbedc2; --deep: #7d5400; --rule: #ebd58e }
       section.free h2, section.food h2 { color: var(--deep); border-bottom-color: var(--deep) }
       section.free h2 :global(.micon), section.food h2 :global(.micon) { color: var(--deep) }
       section.free li, section.food li { border-bottom-color: var(--rule) }
@@ -509,8 +509,8 @@ const homes = { en: "/menu", de: "/menu/de" };
       section.free .types, section.food .types { border-left-color: var(--rule) }
       .contents a.free { background: #2e5b37; border-color: #457a4f }
       .contents a.free .disc { color: #2e5b37 }
-      .contents a.food { background: #a63a1a; border-color: #c25a36 }
-      .contents a.food .disc { color: #a63a1a }
+      .contents a.food { background: #7d5400; border-color: #9c7424 }
+      .contents a.food .disc { color: #7d5400 }
 
       footer { padding: 28px 20px 0; text-align: center; font-size: 13px; color: #6e5440 }
       footer p { margin: 0 0 4px }
