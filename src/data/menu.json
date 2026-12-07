@@ -2,8 +2,8 @@
   "sections": [
     {
       "title": {
-        "de": "Bier",
-        "en": "Beer"
+        "de": "Bier vom Fass",
+        "en": "Draught beer"
       },
       "items": [
         {
@@ -12,38 +12,149 @@
             "en": "Guinness"
           },
           "note": {
-            "de": "richtig gezapft, etwas Geduld bitte",
-            "en": "poured properly, so please be patient"
+            "de": "5 dl, richtig gezapft, etwas Geduld bitte",
+            "en": "5 dl, poured properly, so please be patient"
           },
-          "price": "",
-          "available": true,
-          "options": [
-            {
-              "name": {
-                "de": "Half Pint 28,4 cl",
-                "en": "Half pint 28.4 cl"
-              },
-              "price": "99.99",
-              "available": true
-            },
-            {
-              "name": {
-                "de": "Pint 56,8 cl",
-                "en": "Pint 56.8 cl"
-              },
-              "price": "99.99",
-              "available": true
-            }
-          ]
+          "price": "99.99",
+          "available": true
         },
         {
           "name": {
-            "de": "Schweizer Craft-Biere",
-            "en": "Swiss craft beers"
+            "de": "Lager",
+            "en": "Lager"
           },
           "note": {
-            "de": "Flasche 33 cl",
-            "en": "33 cl bottle"
+            "de": "5 dl",
+            "en": "5 dl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Valaisanne Dunkel",
+            "en": "Valaisanne Dunkel"
+          },
+          "note": {
+            "de": "5 dl",
+            "en": "5 dl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Valaisanne Juicy IPA",
+            "en": "Valaisanne Juicy IPA"
+          },
+          "note": {
+            "de": "5 dl",
+            "en": "5 dl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Valaisanne Blanche",
+            "en": "Valaisanne Blanche"
+          },
+          "note": {
+            "de": "5 dl",
+            "en": "5 dl"
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Flaschen und Dosen",
+        "en": "Bottles and cans"
+      },
+      "icon": "beer",
+      "items": [
+        {
+          "name": {
+            "de": "Zürcher Craft-Biere",
+            "en": "Zurich craft beers"
+          },
+          "note": {
+            "de": "In Dosen: fragen Sie, was gerade da ist",
+            "en": "In cans: ask what is in the fridge"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Corona Extra",
+            "en": "Corona Extra"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Stella Artois",
+            "en": "Stella Artois"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Blue Moon Belgian White",
+            "en": "Blue Moon Belgian White"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Desperados",
+            "en": "Desperados"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Smirnoff Ice",
+            "en": "Smirnoff Ice"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Birra Moretti Zero",
+            "en": "Birra Moretti Zero"
+          },
+          "note": {
+            "de": "Alkoholfrei",
+            "en": "Alcohol-free"
           },
           "price": "99.99",
           "available": true
@@ -296,6 +407,26 @@
     },
     {
       "title": {
+        "de": "Schaumwein",
+        "en": "Sparkling wine"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Prosecco",
+            "en": "Prosecco"
+          },
+          "note": {
+            "de": "Valdobbiadene, Piccolo",
+            "en": "Valdobbiadene, piccolo"
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
         "de": "Spirituosen",
         "en": "Spirits"
       },
@@ -309,8 +440,26 @@
             "de": "4 cl",
             "en": "4 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Gordon's",
+                "en": "Gordon's"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Hendrick's",
+                "en": "Hendrick's"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
@@ -321,8 +470,26 @@
             "de": "4 cl",
             "en": "4 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Absolut",
+                "en": "Absolut"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Grey Goose",
+                "en": "Grey Goose"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
@@ -346,12 +513,216 @@
       "items": [
         {
           "name": {
-            "de": "Single Malts",
-            "en": "Single malts"
+            "de": "Irish Whiskey",
+            "en": "Irish whiskey"
           },
           "note": {
             "de": "4 cl",
             "en": "4 cl"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Jameson",
+                "en": "Jameson"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Bushmills Original",
+                "en": "Bushmills Original"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Bushmills Black Bush",
+                "en": "Bushmills Black Bush"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Kilbeggan",
+                "en": "Kilbeggan"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Teeling",
+                "en": "Teeling"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Glendalough",
+                "en": "Glendalough"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Ballantine's",
+            "en": "Ballantine's"
+          },
+          "note": {
+            "de": "Blended Scotch, 4 cl",
+            "en": "Blended Scotch, 4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Amerikanischer Whiskey",
+            "en": "American whiskey"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Jack Daniel's Old No. 7",
+                "en": "Jack Daniel's Old No. 7"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Jim Beam",
+                "en": "Jim Beam"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Woodford Reserve",
+                "en": "Woodford Reserve"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Hibiki",
+            "en": "Hibiki"
+          },
+          "note": {
+            "de": "Japanischer Whisky, 4 cl",
+            "en": "Japanese, 4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Aperitifs und Liköre",
+        "en": "Aperitifs and liqueurs"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Aperol",
+            "en": "Aperol"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Campari",
+            "en": "Campari"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Amarula",
+            "en": "Amarula"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Cointreau",
+            "en": "Cointreau"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Disaronno",
+            "en": "Disaronno"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Frangelico",
+            "en": "Frangelico"
+          },
+          "note": {
+            "de": "4 cl",
+            "en": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Vecchia Romagna",
+            "en": "Vecchia Romagna"
+          },
+          "note": {
+            "de": "Brandy, 4 cl",
+            "en": "Brandy, 4 cl"
           },
           "price": "99.99",
           "available": true
@@ -370,11 +741,37 @@
             "en": "Soft drinks"
           },
           "note": {
-            "de": "3 dl, selbstverständlich",
-            "en": "3 dl, with ice and a slice (optional)"
+            "de": "Selbstverständlich",
+            "en": "With ice and a slice (optional)"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Coca-Cola",
+                "en": "Coca-Cola"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Coca-Cola Zero",
+                "en": "Coca-Cola Zero"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Michel Orangensaft",
+                "en": "Michel orange juice"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     },
