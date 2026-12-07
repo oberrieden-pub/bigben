@@ -36,6 +36,15 @@
   .sec-head .title-main { font:700 18px/1.2 Georgia, serif }
   .tools { display:flex; gap:6px; justify-content:flex-end }
   .sec-head .tools button { background:transparent; color:var(--gold); border-color:rgba(221,186,122,.5) }
+  /* The section's icon (src/data/menu-icons.json): a button showing it,
+     which opens the list to choose from. */
+  .sec-head .tools .icon-pick { margin-right:auto; display:inline-flex; align-items:center; gap:8px; padding:4px 10px 4px 4px }
+  .disc { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--paper); color:var(--maroon) }
+  .micon { display:block; width:20px; height:20px }
+  .picker { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:6px; padding:8px; background:var(--paper); border-radius:8px }
+  .picker button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; font-size:13px; line-height:1.2; text-align:center }
+  .picker button .micon { width:26px; height:26px }
+  .picker button[aria-pressed="true"] { border:2px solid var(--maroon); background:#f3e6d3; font-weight:600 }
 
   input[type=text] { width:100%; font:inherit; font-size:16px; padding:8px 10px; border:1px solid #cdbda3; border-radius:8px; background:#fff; color:var(--ink) }
   input[type=text]:focus { outline:3px solid var(--gold); outline-offset:0; border-color:var(--maroon) }
@@ -94,6 +103,8 @@
   var SIGNED_OUT = "Your sign-in has run out. Reload the page to sign in again; your changes will be kept.";
   var menu = null, version = null, dirty = false, busy = false, nextId = 1;
   var open = {};               // item ids whose "More" panel is open
+  var picking = {};            // section ids whose icon list is open
+  var icons = null;            // src/data/menu-icons.json, once loaded
   var armed = null;            // the remove button waiting for a second tap
 
   var $ = function (id) { return document.getElementById(id); };
@@ -114,6 +125,7 @@
     args = args || [];
     if (!LIVE) return preview[fn].apply(null, args);
     if (fn === "loadMenu") return api("/menu");
+    if (fn === "loadIcons") return api("/icons");
     if (fn === "saveMenu") return api("/save", { menu: args[0], version: args[1] }).then(function (d) { return d.since; });
     return api("/status?since=" + encodeURIComponent(args[0])).then(function (d) { return d.status; });
   }
@@ -159,6 +171,12 @@
         return r.json();
       }).then(copy);
     },
+    loadIcons: function () {
+      return fetch("../src/data/menu-icons.json", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Preview: could not read ../src/data/menu-icons.json");
+        return r.json();
+      });
+    },
     // Keeps what would have been sent, so a test can run it through the
     // website's own checker (scripts/menu-apply.mjs).
     saveMenu: function (m) { window.previewSent = m; preview.saved = m; preview.t = Date.now(); return Promise.resolve(new Date().toISOString()); },
@@ -182,7 +200,9 @@
   function prepare(m) {
     m.sections = m.sections || [];
     m.sections.forEach(function (s) {
+      s._id = nextId++;
       s.title = txt(s.title);
+      s.icon = typeof s.icon === "string" ? s.icon : "";
       (s.items || (s.items = [])).forEach(function (it) {
         it._id = nextId++;
         it.name = txt(it.name);
@@ -304,16 +324,68 @@
     return li;
   }
 
+  // ---- section icons (src/data/menu-icons.json) ----------------------------
+  function iconInfo(n) { return icons && icons.icons.filter(function (x) { return x.name === n; })[0]; }
+  // What the website shows when no icon is chosen: the first "auto" pattern
+  // the titles match, as MenuPage.astro does.
+  function autoIcon(t) {
+    var s = (t.en + " " + t.de).toLowerCase();
+    var hit = icons.auto.filter(function (a) { return new RegExp(a[1], "i").test(s); })[0];
+    return hit ? hit[0] : icons.fallback;
+  }
+  function drawIcon(n) {
+    var box = el("span", { className: "micon" });
+    // From the website's own repository, as this page itself is.
+    box.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((iconInfo(n) || {}).svg || "") + "</svg>";
+    return box;
+  }
+  // The button in the section's header, and the list it opens: Automatic,
+  // then every icon. A choice closes the list.
+  function iconPicker(sec, titleInputs) {
+    var btn = el("button", { type: "button", className: "icon-pick", "aria-expanded": picking[sec._id] ? "true" : "false" });
+    function show() {
+      var n = sec.icon || autoIcon(sec.title);
+      var what = (iconInfo(n) || {}).en || n;
+      btn.textContent = "";
+      btn.appendChild(el("span", { className: "disc" }, [drawIcon(n)]));
+      btn.appendChild(el("span", { text: sec.icon ? what : what + " (automatic)" }));
+      btn.setAttribute("aria-label", "Icon: " + what + (sec.icon ? "" : ", chosen automatically") + ". Change it");
+    }
+    show();
+    // While it is automatic, it follows the name as it is typed.
+    titleInputs.forEach(function (inp) { inp.addEventListener("input", function () { if (!sec.icon) show(); }); });
+    var list = el("div", { className: "picker", role: "group", "aria-label": "Icons", hidden: !picking[sec._id] });
+    btn.addEventListener("click", function () {
+      picking[sec._id] = !picking[sec._id];
+      list.hidden = !picking[sec._id];
+      btn.setAttribute("aria-expanded", picking[sec._id] ? "true" : "false");
+    });
+    [""].concat(icons.icons.map(function (x) { return x.name; })).forEach(function (n) {
+      var shown = n || autoIcon(sec.title);
+      list.appendChild(el("button", { type: "button", "aria-pressed": sec.icon === n ? "true" : "false", on: { click: function () {
+        if (sec.icon !== n) { sec.icon = n; changed(); }
+        picking[sec._id] = false; draw();
+      } } }, [drawIcon(shown), el("span", { text: n ? iconInfo(n).en : "Automatic" })]));
+    });
+    return { button: btn, list: list };
+  }
+
   function drawSection(sec, i) {
     var name = label(sec.title) || "this section";
+    var titleEn = field(sec.title, "en", { placeholder: hint(sec.title, "Section name"), label: "Section name", cls: "title-main", max: 60 });
+    var titleDe = field(sec.title, "de", { placeholder: "Section name in German (if different)", label: "Section name in German", max: 60 });
+    // Without the icon list (it did not load) the icons are left as they are.
+    var pick = icons ? iconPicker(sec, [titleEn, titleDe]) : null;
     var head = el("div", { className: "sec-head" }, [
-      field(sec.title, "en", { placeholder: hint(sec.title, "Section name"), label: "Section name", cls: "title-main", max: 60 }),
-      field(sec.title, "de", { placeholder: "Section name in German (if different)", label: "Section name in German", max: 60 }),
+      titleEn,
+      titleDe,
       el("div", { className: "tools" }, [
+        pick && pick.button,
         el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(menu.sections, i, -1); } } }),
         el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === menu.sections.length - 1, on: { click: function () { move(menu.sections, i, 1); } } }),
         removeButton("Remove the section " + name, "the whole section " + name, function () { menu.sections.splice(i, 1); changed(); draw(); }),
       ]),
+      pick && pick.list,
     ]);
     var ul = el("ul");
     sec.items.forEach(function (it, j) { ul.appendChild(drawItem(sec, it, j)); });
@@ -347,6 +419,7 @@
       if (!s.title.de.trim() && items.length === 0 && !s.title.en.trim()) return; // an empty new section: drop it
       if (!label(s.title)) { problems.push("A section has no name."); mark(i, -1); }
       var keep = { title: { de: s.title.de.trim(), en: s.title.en.trim() }, items: [] };
+      if (s.icon) keep = { title: keep.title, icon: s.icon, items: [] };
       s.items.forEach(function (it, j) {
         if (blank(it)) return;
         if (!label(it.name)) { problems.push("An item in “" + (label(s.title) || "a section") + "” has no name."); mark(i, j); }
@@ -433,7 +506,12 @@
 
   function reload(keepStatus) {
     if (!keepStatus) status("Loading the menu…");
-    return call("loadMenu").then(function (r) {
+    // The icon list once per visit; if it fails, the page still works, just
+    // without the icon picker (and keeps the icons as they are).
+    var withIcons = icons ? Promise.resolve() : call("loadIcons").then(function (d) {
+      if (d && Array.isArray(d.icons) && Array.isArray(d.auto)) icons = d;
+    }, function () {});
+    return withIcons.then(function () { return call("loadMenu"); }).then(function (r) {
       var draft = LIVE && !keepStatus ? takeDraft() : null;
       var restored = draft && draft.version === r.version && draft.menu && Array.isArray(draft.menu.sections);
       menu = prepare(restored ? draft.menu : r.menu); version = r.version; dirty = !!restored; open = {};
@@ -460,7 +538,7 @@
     undoArmed = setTimeout(disarmUndo, 4000);
   });
   $("addSection").addEventListener("click", function () {
-    menu.sections.push({ title: { de: "", en: "" }, items: [newItem()] });
+    menu.sections.push({ _id: nextId++, title: { de: "", en: "" }, icon: "", items: [newItem()] });
     changed(); draw();
     var titles = document.querySelectorAll(".title-main"); titles[titles.length - 1].focus();
   });

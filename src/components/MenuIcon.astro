@@ -1,0 +1,15 @@
+---
+/* One section icon from src/data/menu-icons.json: a 24-unit line drawing in
+   currentColor, so the page sets its colour. The same list is the editor's
+   icon picker and what scripts/menu-apply.mjs accepts, so to add an icon,
+   add it there; nothing here changes. */
+import list from "../data/menu-icons.json";
+
+interface Props {
+  name: string;
+}
+const icon = list.icons.find((i) => i.name === Astro.props.name);
+if (!icon) throw new Error(`MenuIcon: no icon "${Astro.props.name}" in menu-icons.json`);
+---
+
+<svg class="micon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={icon.svg} />

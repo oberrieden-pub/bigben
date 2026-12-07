@@ -450,6 +450,13 @@ saves: pull before working, and do not "tidy" them away.
   its `<html>` tag. Only `worker.js` changes need pasting into Cloudflare.
 - Who may edit is the Cloudflare Access policy, nowhere else. Do not add a
   second list of editors to the code.
+- Section icons live in `src/data/menu-icons.json`, and only there: the page
+  draws them (`MenuIcon.astro`), the editor offers them (through the
+  Worker's `/api/icons`, or the file itself in preview), and
+  `menu-apply.mjs` accepts only their names. To add one, add it to that
+  file. A section with no `icon` gets one from its title by the file's
+  `auto` list. Never remove or rename an icon a section in `menu.json`
+  uses: the build would fail on it.
 
 `menu-editor/README.md` has the setup, who can edit, the keys, and what to
 do when a save fails.

@@ -22,6 +22,7 @@
  */
 const REPO = "oberrieden-pub/bigben";
 const MENU_PATH = "src/data/menu.json";
+const ICONS_PATH = "src/data/menu-icons.json"; // the section icons the editor offers
 const EDITOR_PATH = "menu-editor/Editor.html";
 const WORKFLOW = "menu.yml";
 const MAX_BYTES = 60000; // as scripts/menu-apply.mjs; GitHub's limit for a workflow's inputs is 65,535
@@ -60,6 +61,7 @@ async function handle(request, env) {
   switch (request.method + " " + url.pathname) {
     case "GET /": return editor(env);
     case "GET /api/menu": return json(await loadMenu(env));
+    case "GET /api/icons": return json(await loadIcons(env));
     case "POST /api/save": return json(await saveMenu(request, env, user));
     case "GET /api/status": return json({ status: await publishStatus(env, url.searchParams.get("since")) });
     case "GET /api/check": return json(await check(env, user));
@@ -143,6 +145,14 @@ async function loadMenu(env) {
   const meta = await menuFile(env);
   const text = new TextDecoder().decode(bytes64(meta.content.replace(/\s/g, "")));
   return { menu: JSON.parse(text), version: meta.sha };
+}
+
+/** The section icons, as on the site now: the list the page draws from and
+ *  the website's checker accepts, so the editor offers exactly those. */
+async function loadIcons(env) {
+  const res = await gh(env, "GET", `/repos/${REPO}/contents/${ICONS_PATH}?ref=main`, null, "application/vnd.github.raw+json");
+  if (!res.ok) throw new Refusal(502, `Could not read the icons from the website (${res.status}). Try again in a minute.`);
+  return res.json();
 }
 
 /** Starts publishing; returns the time it was sent, for publishStatus.

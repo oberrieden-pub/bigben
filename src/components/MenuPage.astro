@@ -37,10 +37,16 @@
      something sold out or out of season
    - options are the types of one item (the kinds of pie), each with a name,
      its own price and its own available. An item whose types are all off is
-     not shown. */
+     not shown.
+   - icon, if there is one, is the name of a section icon in
+     src/data/menu-icons.json, chosen in the editor. Without one the icon is
+     picked from the title by that file's "auto" list, so a new section
+     never goes without. */
 import Flag from "./Flag.astro";
 import Icon from "./Icon.astro";
+import MenuIcon from "./MenuIcon.astro";
 import menu from "../data/menu.json";
+import icons from "../data/menu-icons.json";
 
 interface Props {
   lang: "en" | "de";
@@ -51,7 +57,7 @@ const other = lang === "en" ? "de" : "en";
 type Text = { de?: string; en?: string };
 type Option = { name: Text; price?: string; available?: boolean };
 type Item = { name: Text; note?: Text; price?: string; available?: boolean; options?: Option[] };
-type Section = { title: Text; items: Item[] };
+type Section = { title: Text; icon?: string; items: Item[] };
 
 // This page's language, else the other one: [text, the language it is in].
 const pick = (t?: Text): [string, "en" | "de"] => {
@@ -68,7 +74,7 @@ const slug = (t: Text, i: number) => {
   const base =
     (t.en?.trim() || t.de?.trim() || "")
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || `section-${i + 1}`;
@@ -76,6 +82,18 @@ const slug = (t: Text, i: number) => {
   for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
   used.add(id);
   return id;
+};
+
+// The section's chosen icon, else the first "auto" pattern its titles
+// match (both languages, lower case), else the fallback. The editor shows
+// the same choice, from the same list.
+const iconOf = (s: Section) => {
+  if (s.icon) {
+    if (!icons.icons.some((i) => i.name === s.icon)) throw new Error(`menu.json: section "${pick(s.title)[0]}" has an unknown icon "${s.icon}"`);
+    return s.icon;
+  }
+  const t = `${s.title.en ?? ""} ${s.title.de ?? ""}`.toLowerCase();
+  return (icons.auto as [string, string][]).find(([, p]) => new RegExp(p, "i").test(t))?.[0] ?? icons.fallback;
 };
 
 const sections = (menu.sections as Section[]).map((s, i) => {
@@ -93,7 +111,7 @@ const sections = (menu.sections as Section[]).map((s, i) => {
     .map((it) => ({ ...it, had: (it.options?.length ?? 0) > 0, options: (it.options ?? []).filter((o) => o.available !== false) }))
     .filter((it) => !it.had || it.options.length > 0);
   return { ...s, items };
-}).filter((s) => s.items.length > 0).map((s, i) => ({ ...s, id: slug(s.title, i) }));
+}).filter((s) => s.items.length > 0).map((s, i) => ({ ...s, id: slug(s.title, i), icon: iconOf(s) }));
 if (sections.length === 0) throw new Error("menu.json: nothing to show");
 
 const priced = sections.some((s) => s.items.some((it) => it.price?.trim() || it.options.some((o) => o.price?.trim())));
@@ -298,7 +316,9 @@ const sizeKey = "bigben-menu-size";
       }
       .navpanel li { padding: 0; border: 0 }
       .navpanel a {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 10px;
         padding: 6px 12px;
         border-radius: 4px;
         font: 700 17px/1.35 Bitter, Georgia, serif;
@@ -307,6 +327,7 @@ const sizeKey = "bigben-menu-size";
         text-decoration: none;
       }
       .navpanel a:hover { background: #5e2129; color: #ddba7a }
+      .navpanel :global(.micon) { width: 20px; height: 20px; flex: none }
       .navpanel a:focus-visible { outline: 2px solid #ddba7a; outline-offset: -2px }
       .vh {
         position: absolute;
@@ -383,6 +404,7 @@ const sizeKey = "bigben-menu-size";
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: 9px;
         min-height: 52px;
         box-sizing: border-box;
         padding: 8px 10px;
@@ -396,6 +418,19 @@ const sizeKey = "bigben-menu-size";
         overflow-wrap: anywhere;
       }
       .contents a:hover { color: #ddba7a }
+      /* Each button's icon: burgundy on a cream disc, so it shows on the
+         maroon. */
+      .disc {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fbf7f0;
+        color: #531c23;
+      }
+      .disc :global(.micon) { width: 22px; height: 22px }
       .contents a:focus-visible { outline: 2px solid #531c23; outline-offset: 2px }
       section { margin-top: 28px; scroll-margin-top: 80px }
       h2 {
@@ -403,7 +438,11 @@ const sizeKey = "bigben-menu-size";
         padding-bottom: 6px;
         border-bottom: 2px solid #531c23;
         font: 700 22px/1.25 Bitter, Georgia, serif;
+        display: flex;
+        align-items: center;
+        gap: 9px;
       }
+      h2 :global(.micon) { width: 26px; height: 26px; flex: none; color: #531c23 }
       ul { list-style: none; margin: 0; padding: 0 }
       li { padding: 9px 0; border-bottom: 1px solid #e8dcc8 }
       li:last-child { border-bottom: 0 }
@@ -436,7 +475,7 @@ const sizeKey = "bigben-menu-size";
             <ul>
               {sections.map((s) => {
                 const [title, tl] = pick(s.title);
-                return <li><a href={`#${s.id}`} lang={as(tl)}>{title}</a></li>;
+                return <li><a href={`#${s.id}`}><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></a></li>;
               })}
             </ul>
           </nav>
@@ -455,7 +494,7 @@ const sizeKey = "bigben-menu-size";
           <ul>
             {sections.map((s) => {
               const [title, tl] = pick(s.title);
-              return <li><a href={`#${s.id}`} lang={as(tl)}>{title}</a></li>;
+              return <li><a href={`#${s.id}`}><span class="disc"><MenuIcon name={s.icon} /></span><span lang={as(tl)}>{title}</span></a></li>;
             })}
           </ul>
         </nav>
@@ -465,7 +504,7 @@ const sizeKey = "bigben-menu-size";
           const [title, tl] = pick(s.title);
           return (
             <section id={s.id}>
-              <h2 lang={as(tl)}>{title}</h2>
+              <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
               <ul>
                 {s.items.map((it) => {
                   const [name, nl] = pick(it.name);
