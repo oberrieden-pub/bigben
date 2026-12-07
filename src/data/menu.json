@@ -919,12 +919,12 @@
         },
         {
           "name": {
-            "de": "San Pellegrino",
-            "en": "San Pellegrino"
+            "de": "Mineralwasser",
+            "en": "Mineral water"
           },
           "note": {
-            "de": "Mineralwasser mit Kohlensäure",
-            "en": "Sparkling mineral water"
+            "de": "",
+            "en": ""
           },
           "price": "99.99",
           "available": true
