@@ -1,0 +1,114 @@
+{
+  "_about": "Section icons for the menu: the page (MenuIcon.astro), the editor's picker and scripts/menu-apply.mjs all read this. Each svg is the inside of a 24x24 line drawing in currentColor. A section's \"icon\" is one of these names; without one, \"auto\" picks from its title.",
+  "icons": [
+    {
+      "name": "beer",
+      "en": "Beer",
+      "de": "Bier",
+      "svg": "<path d=\"M6.5 4h11l-1.4 15.1a1 1 0 0 1-1 .9H8.9a1 1 0 0 1-1-.9Z\"/><path d=\"M6.9 8.5h10.2\"/><path d=\"M8.2 8.5h7.6l-.9 10H9.1Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/>"
+    },
+    {
+      "name": "wine-red",
+      "en": "Red wine",
+      "de": "Rotwein",
+      "svg": "<path d=\"M7.5 3h9v4.5a4.5 4.5 0 0 1-9 0Z\"/><path d=\"M12 12v8\"/><path d=\"M8.5 20.5h7\"/><path d=\"M7.7 7h8.6a4.3 4.3 0 0 1-8.6 0Z\" fill=\"currentColor\" stroke=\"none\"/>"
+    },
+    {
+      "name": "wine-white",
+      "en": "White wine",
+      "de": "Weisswein",
+      "svg": "<path d=\"M7.5 3h9v4.5a4.5 4.5 0 0 1-9 0Z\"/><path d=\"M12 12v8\"/><path d=\"M8.5 20.5h7\"/><path d=\"M7.7 7h8.6a4.3 4.3 0 0 1-8.6 0Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/>"
+    },
+    {
+      "name": "sparkling",
+      "en": "Sparkling wine",
+      "de": "Schaumwein",
+      "svg": "<path d=\"M9.5 2.5h5l-.4 7.2a2.1 2.1 0 0 1-4.2 0Z\"/><path d=\"M12 11.8v8.2\"/><path d=\"M9 20.5h6\"/><path d=\"M11.2 5.5h.01M12.6 7.3h.01\" stroke-width=\"2.2\"/>"
+    },
+    {
+      "name": "spirits",
+      "en": "Spirits",
+      "de": "Spirituosen",
+      "svg": "<path d=\"M10 2.5h4v4l1.6 2.4a2 2 0 0 1 .4 1.2V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9.9a2 2 0 0 1 .4-1.2L10 6.5Z\"/><path d=\"M8 12.5h8v4.5H8Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/><path d=\"M10 4.5h4\"/>"
+    },
+    {
+      "name": "whisky",
+      "en": "Whisky",
+      "de": "Whisky",
+      "svg": "<path d=\"M5 7.5h14l-1.3 11.6a1 1 0 0 1-1 .9H7.3a1 1 0 0 1-1-.9Z\"/><path d=\"M5.7 13.5h12.6l-.7 5.5H6.4Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/><rect x=\"9\" y=\"9.6\" width=\"4.4\" height=\"4.4\" rx=\".8\" transform=\"rotate(-12 11.2 11.8)\"/>"
+    },
+    {
+      "name": "cocktail",
+      "en": "Cocktails",
+      "de": "Cocktails",
+      "svg": "<path d=\"M4.5 4.5h15L12 12.5Z\"/><path d=\"M12 12.5V20\"/><path d=\"M8.5 20.5h7\"/><path d=\"M7.3 7.5h9.4L12 12.5Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/><circle cx=\"17.5\" cy=\"3.8\" r=\"1.6\"/>"
+    },
+    {
+      "name": "soft",
+      "en": "Soft drinks",
+      "de": "Alkoholfreies",
+      "svg": "<path d=\"M6.5 7.5h11l-1.3 11.6a1 1 0 0 1-1 .9H8.8a1 1 0 0 1-1-.9Z\"/><path d=\"M12.5 11 15 2.5h2.5\"/><path d=\"M7 11h10l-.8 8H7.8Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/><circle cx=\"10\" cy=\"15.5\" r=\".8\"/><circle cx=\"13.6\" cy=\"13.8\" r=\".6\"/>"
+    },
+    {
+      "name": "coffee",
+      "en": "Coffee and tea",
+      "de": "Kaffee und Tee",
+      "svg": "<path d=\"M4.5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z\"/><path d=\"M15.5 10.5h1.3a2.6 2.6 0 0 1 0 5.2h-1.6\"/><path d=\"M8 3.5c-.8 1 .8 2 0 3M11.5 3.5c-.8 1 .8 2 0 3\"/><path d=\"M3.5 21h14\"/>"
+    },
+    {
+      "name": "food",
+      "en": "Food",
+      "de": "Essen",
+      "svg": "<path d=\"M6 3v5a2.5 2.5 0 0 0 5 0V3\"/><path d=\"M8.5 3v18\"/><path d=\"M17.5 3c-1.9 1.4-2.8 3.8-2.8 7v3.5h2.8V21\"/>"
+    },
+    {
+      "name": "dish",
+      "en": "Other",
+      "de": "Anderes",
+      "svg": "<path d=\"M4.5 17a7.5 7.5 0 0 1 15 0\"/><path d=\"M3 17h18\"/><path d=\"M12 9.5V8\"/><path d=\"M4 20h16\"/>"
+    }
+  ],
+  "auto": [
+    [
+      "soft",
+      "soft|alkoholfrei|non-alcoholic|alcohol-free|juice|saft|mineral"
+    ],
+    [
+      "coffee",
+      "coffee|kaffee|\\btea\\b|\\btee\\b|hot drink|heissgetränk|heißgetränk"
+    ],
+    [
+      "whisky",
+      "whisk"
+    ],
+    [
+      "cocktail",
+      "cocktail|long ?drink"
+    ],
+    [
+      "sparkling",
+      "sparkling|prosecco|champagne|champagner|\\bsekt\\b|schaumwein|bubbl"
+    ],
+    [
+      "wine-white",
+      "white|weisswein|weißwein|\\bweiss|\\bweiß"
+    ],
+    [
+      "wine-red",
+      "\\bred\\b|rotwein|\\brot\\b|wine|wein|\\bvin|vino|rosé|rose\\b"
+    ],
+    [
+      "beer",
+      "beer|bier|\\bales?\\b|lager|stout|cider|draught|zapf"
+    ],
+    [
+      "spirits",
+      "spirit|spirituosen|\\bgin\\b|vodka|wodka|\\brum\\b|schnaps|liqueur|likör|brandy|\\bshots?\\b"
+    ],
+    [
+      "food",
+      "snack|food|essen|speise|küche|kitchen|\\bpies?\\b|burger|toast|nacho|plate|teller|dessert|karte|bites|grill"
+    ]
+  ],
+  "fallback": "dish"
+}

@@ -34,21 +34,245 @@
     },
     {
       "title": {
-        "de": "Wein",
-        "en": "Wine"
+        "de": "Rotwein",
+        "en": "Red wine"
       },
       "items": [
         {
           "name": {
-            "de": "Offene Weine",
-            "en": "Wine by the glass"
+            "de": "Hauswein rot",
+            "en": "House red"
           },
           "note": {
             "de": "",
             "en": ""
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Pinot Noir",
+            "en": "Pinot Noir"
+          },
+          "note": {
+            "de": "Graubünden",
+            "en": "Graubünden"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Merlot",
+            "en": "Merlot"
+          },
+          "note": {
+            "de": "Tessin",
+            "en": "Ticino"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": {
+        "de": "Weisswein",
+        "en": "White wine"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Hauswein weiss",
+            "en": "House white"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Räuschling",
+            "en": "Räuschling"
+          },
+          "note": {
+            "de": "Zürichsee",
+            "en": "Lake Zurich"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Chasselas",
+            "en": "Chasselas"
+          },
+          "note": {
+            "de": "Waadt",
+            "en": "Vaud"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "1 dl",
+                "en": "1 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "2 dl",
+                "en": "2 dl"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Flasche 75 cl",
+                "en": "Bottle 75 cl"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     },

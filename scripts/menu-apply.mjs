@@ -15,10 +15,14 @@
  *
  * Locally:  MENU="$(cat some-menu.json)" node scripts/menu-apply.mjs
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(new URL("../src/data/menu.json", import.meta.url));
+// The section icons the page can draw (and the editor offers).
+const ICONS = new Set(
+  JSON.parse(readFileSync(new URL("../src/data/menu-icons.json", import.meta.url), "utf8")).icons.map((i) => i.name),
+);
 // lines: items and their types together; options: types per item.
 const LIMITS = { bytes: 60000, sections: 30, lines: 300, options: 20, title: 60, name: 80, note: 200, price: 20 };
 
@@ -63,6 +67,10 @@ let count = 0, shown = 0;
 const sections = menu.sections.map((s, i) => {
   if (!s || typeof s !== "object") fail(`section ${i + 1} is malformed`);
   const title = text(s.title, LIMITS.title, `section ${i + 1} title`, true);
+  // The icon chosen in the editor, if any; without one the page picks it
+  // from the title. Written only when set.
+  const icon = s.icon === undefined || s.icon === "" ? "" : s.icon;
+  if (icon && (typeof icon !== "string" || !ICONS.has(icon))) fail(`"${title.de || title.en}" has an icon the website does not know`);
   if (!Array.isArray(s.items)) fail(`"${title.de || title.en}" has no list of items`);
   const items = s.items.map((it, j) => {
     if (!it || typeof it !== "object") fail(`"${title.de || title.en}" item ${j + 1} is malformed`);
@@ -101,7 +109,7 @@ const sections = menu.sections.map((s, i) => {
     if (item.available && (options.length === 0 || options.some((o) => o.available))) shown++;
     return item;
   });
-  return { title, items };
+  return icon ? { title, icon, items } : { title, items };
 });
 if (count > LIMITS.lines) fail(`it has more than ${LIMITS.lines} items and types`);
 if (shown === 0) fail("every item is switched off, so the menu would be empty");
