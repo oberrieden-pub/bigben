@@ -147,6 +147,36 @@
         },
         {
           "name": {
+            "de": "Cider",
+            "en": "Cider"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Bulmers",
+                "en": "Bulmers"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Magners Berry",
+                "en": "Magners Berry"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
             "de": "Corona Extra",
             "en": "Corona Extra"
           },
@@ -546,8 +576,18 @@
             "de": "2 cl",
             "en": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Captain Morgan",
+                "en": "Captain Morgan"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     },
