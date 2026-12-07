@@ -45,6 +45,19 @@
   .picker button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; font-size:13px; line-height:1.2; text-align:center }
   .picker button .micon { width:26px; height:26px }
   .picker button[aria-pressed="true"] { border:2px solid var(--maroon); background:#f3e6d3; font-weight:600 }
+  .sec-head .tools .icon-pick { padding:3px }
+  /* Each section folds: shut, it is its name and a count; ▸ opens it. */
+  .title-row { display:flex; gap:6px; align-items:center }
+  .sec-head .fold { flex:none; background:transparent; color:var(--gold); border-color:rgba(221,186,122,.5) }
+  .summary { color:var(--gold); font-size:14px; padding-left:42px }
+  .move-ends { display:flex; gap:6px; flex-wrap:wrap }
+  .sec { scroll-margin-top:56px }
+  /* Go to a section: every section at the top, as on the menu itself. */
+  .jump { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 4px }
+  .jump button { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 4px; font-size:14px }
+  .jump .disc { width:24px; height:24px; background:#f3e6d3 }
+  .jump .micon { width:16px; height:16px }
+  .copy { justify-self:start }
 
   input[type=text] { width:100%; font:inherit; font-size:16px; padding:8px 10px; border:1px solid #cdbda3; border-radius:8px; background:#fff; color:var(--ink) }
   input[type=text]:focus { outline:3px solid var(--gold); outline-offset:0; border-color:var(--maroon) }
@@ -86,6 +99,7 @@
 <div class="wrap">
   <div id="previewNote" class="preview" hidden>Demo only: this copy is not connected to the website. Try anything; nothing is published.</div>
   <div id="status" role="status" aria-live="polite">Loading the menu…</div>
+  <nav id="jump" class="jump" aria-label="Go to a section" hidden></nav>
   <main id="sections"></main>
   <button id="addSection" type="button" hidden>+ Add a section</button>
 </div>
@@ -104,6 +118,7 @@
   var menu = null, version = null, dirty = false, busy = false, nextId = 1;
   var open = {};               // item ids whose "More" panel is open
   var picking = {};            // section ids whose icon list is open
+  var folded = {};             // section ids opened (false); every section starts folded
   var icons = null;            // src/data/menu-icons.json, once loaded
   var armed = null;            // the remove button waiting for a second tap
 
@@ -226,7 +241,27 @@
     var input = el("input", { type: "text", value: obj[key] || "", placeholder: opts.placeholder, "aria-label": opts.label, className: opts.cls || "", maxLength: opts.max || 200 });
     if (opts.decimal) input.setAttribute("inputmode", "decimal");
     input.addEventListener("input", function () { obj[key] = input.value; input.classList.remove("missing"); changed(); });
+    // Prices are tidied when he leaves the box: 7.5 and 7,5 become 7.50.
+    if (opts.decimal) input.addEventListener("change", function () {
+      var t = tidyPrice(input.value);
+      if (t !== input.value) { input.value = t; obj[key] = t; changed(); }
+    });
     return input;
+  }
+  // A price as guests should see it: a number gets two decimals and a dot
+  // ("7" 7.00, "7,5" 7.50, "ab 6" ab 6.00). Anything else is left alone.
+  function tidyPrice(v) {
+    var m = /^(\D*?)\s*(\d+)(?:[.,](\d{1,2}))?$/.exec(v.trim());
+    if (!m) return v.trim();
+    return (m[1].trim() ? m[1].trim() + " " : "") + m[2] + "." + ((m[3] || "") + "00").slice(0, 2);
+  }
+  function isFolded(sec) { return folded[sec._id] !== false; }
+  // Moves a section straight to the top or the bottom, and follows it there.
+  function moveTo(list, i, j) {
+    if (i === j) return;
+    list.splice(j, 0, list.splice(i, 1)[0]);
+    changed(); draw();
+    document.querySelectorAll(".sec")[j].scrollIntoView({ block: "start" });
   }
   function removeButton(label, what, onRemove) {
     var b = el("button", { type: "button", className: "icon", text: "✕", "aria-label": label });
@@ -305,6 +340,19 @@
       details.appendChild(el("label", { text: "Different types, each with its own price (kinds of pie, say)" }));
       details.appendChild(addTypeButton(it));
     }
+    // A copy goes just below, types and all (another wine with the same
+    // sizes), with its name selected ready to type over.
+    details.appendChild(el("button", { type: "button", className: "copy", text: it.options.length ? "Copy this item and its types" : "Copy this item", on: { click: function () {
+      var c = JSON.parse(JSON.stringify(it));
+      c._id = nextId++;
+      c.options.forEach(function (o) { o._id = nextId++; });
+      sec.items.splice(i + 1, 0, c);
+      open[it._id] = false;
+      changed(); draw();
+      var n = document.querySelector('[data-id="' + c._id + '"] .name-main');
+      if (n) { n.focus(); n.select(); }
+      status("Copied. Type the new name over the old one.");
+    } } }));
     var more = moreButton(it._id, details);
     var name = label(it.name) || "this item";
     li.appendChild(el("div", { className: "row1" }, [
@@ -348,8 +396,8 @@
       var what = (iconInfo(n) || {}).en || n;
       btn.textContent = "";
       btn.appendChild(el("span", { className: "disc" }, [drawIcon(n)]));
-      btn.appendChild(el("span", { text: sec.icon ? what : what + " (automatic)" }));
       btn.setAttribute("aria-label", "Icon: " + what + (sec.icon ? "" : ", chosen automatically") + ". Change it");
+      btn.title = "Icon: " + what + (sec.icon ? "" : " (automatic)");
     }
     show();
     // While it is automatic, it follows the name as it is typed.
@@ -373,18 +421,47 @@
   function drawSection(sec, i) {
     var name = label(sec.title) || "this section";
     var titleEn = field(sec.title, "en", { placeholder: hint(sec.title, "Section name"), label: "Section name", cls: "title-main", max: 60 });
-    var titleDe = field(sec.title, "de", { placeholder: "Section name in German (if different)", label: "Section name in German", max: 60 });
+    var titleDe = field(sec.title, "de", { placeholder: "German name", label: "Section name in German", max: 60 });
+    // The jump list at the top follows the name as it is typed.
+    [titleEn, titleDe].forEach(function (inp) { inp.addEventListener("input", function () {
+      var b = $("jump").children[i]; if (b) b.lastChild.textContent = label(sec.title) || "New section";
+    }); });
     // Without the icon list (it did not load) the icons are left as they are.
     var pick = icons ? iconPicker(sec, [titleEn, titleDe]) : null;
+
+    // Folding: shut, the section is its name and a count of its items.
+    var count = sec.items.length, off = sec.items.filter(function (it) { return !it.available; }).length;
+    var summary = el("div", { className: "summary", text: count + (count === 1 ? " item" : " items") + (off ? ", " + off + " off the menu" : "") });
+    var fold = el("button", { type: "button", className: "icon fold" });
+    var body = el("div");
+    function setShut(shut) {
+      folded[sec._id] = shut;
+      body.hidden = shut; summary.hidden = !shut;
+      fold.textContent = shut ? "▸" : "▾";
+      fold.setAttribute("aria-expanded", shut ? "false" : "true");
+      fold.setAttribute("aria-label", (shut ? "Show" : "Hide") + " the items of " + name);
+    }
+    fold.addEventListener("click", function () { setShut(!isFolded(sec)); });
+
+    // More: the German name, and moving the section straight to either end.
+    var details = el("div", { className: "details" }, [
+      el("label", { text: "German name (leave empty if the same)" }), titleDe,
+      el("div", { className: "move-ends" }, [
+        el("button", { type: "button", text: "Move to the top", disabled: i === 0, on: { click: function () { moveTo(menu.sections, i, 0); } } }),
+        el("button", { type: "button", text: "Move to the bottom", disabled: i === menu.sections.length - 1, on: { click: function () { moveTo(menu.sections, i, menu.sections.length - 1); } } }),
+      ]),
+    ]);
     var head = el("div", { className: "sec-head" }, [
-      titleEn,
-      titleDe,
+      el("div", { className: "title-row" }, [fold, titleEn]),
+      summary,
       el("div", { className: "tools" }, [
         pick && pick.button,
+        moreButton(sec._id, details),
         el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(menu.sections, i, -1); } } }),
         el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === menu.sections.length - 1, on: { click: function () { move(menu.sections, i, 1); } } }),
         removeButton("Remove the section " + name, "the whole section " + name, function () { menu.sections.splice(i, 1); changed(); draw(); }),
       ]),
+      details,
       pick && pick.list,
     ]);
     var ul = el("ul");
@@ -395,7 +472,10 @@
       var inputs = document.querySelectorAll(".sec")[i].querySelectorAll(".name-main");
       inputs[inputs.length - 1].focus();
     });
-    return el("section", { className: "sec" }, [head, ul, add]);
+    body.appendChild(ul);
+    body.appendChild(add);
+    setShut(isFolded(sec));
+    return el("section", { className: "sec" }, [head, body]);
   }
 
   function draw() {
@@ -403,6 +483,16 @@
     main.textContent = "";
     menu.sections.forEach(function (s, i) { main.appendChild(drawSection(s, i)); });
     $("addSection").hidden = false;
+    // Go to a section: opens it and brings it to the top of the screen.
+    var jump = $("jump");
+    jump.textContent = "";
+    menu.sections.forEach(function (s, i) {
+      jump.appendChild(el("button", { type: "button", on: { click: function () {
+        folded[s._id] = false; draw();
+        document.querySelectorAll(".sec")[i].scrollIntoView({ block: "start" });
+      } } }, [icons ? el("span", { className: "disc" }, [drawIcon(s.icon || autoIcon(s.title))]) : null, el("span", { text: label(s.title) || "New section" })]));
+    });
+    jump.hidden = menu.sections.length < 2;
   }
 
   // ---- checking and saving ------------------------------------------------
@@ -411,29 +501,29 @@
   function blankType(o) { return !o.name.de.trim() && !o.name.en.trim() && !o.price.trim(); }
   function blank(it) { return !it.name.de.trim() && !it.name.en.trim() && !it.note.de.trim() && !it.note.en.trim() && !it.price.trim() && it.options.every(blankType); }
   function check() {
-    var problems = [], shown = 0, lines = 0;
+    var problems = [], shown = 0, lines = 0, marks = [];
     document.querySelectorAll(".missing").forEach(function (n) { n.classList.remove("missing"); });
     var out = { sections: [] };
     menu.sections.forEach(function (s, i) {
       var items = s.items.filter(function (it) { return !blank(it); });
       if (!s.title.de.trim() && items.length === 0 && !s.title.en.trim()) return; // an empty new section: drop it
-      if (!label(s.title)) { problems.push("A section has no name."); mark(i, -1); }
+      if (!label(s.title)) { problems.push("A section has no name."); marks.push([i, -1]); }
       var keep = { title: { de: s.title.de.trim(), en: s.title.en.trim() }, items: [] };
       if (s.icon) keep = { title: keep.title, icon: s.icon, items: [] };
       s.items.forEach(function (it, j) {
         if (blank(it)) return;
-        if (!label(it.name)) { problems.push("An item in “" + (label(s.title) || "a section") + "” has no name."); mark(i, j); }
+        if (!label(it.name)) { problems.push("An item in “" + (label(s.title) || "a section") + "” has no name."); marks.push([i, j]); }
         var types = [];
         it.options.forEach(function (o, k) {
           if (blankType(o)) return; // an empty new type: drop it
-          if (!label(o.name)) { problems.push("A type of “" + (label(it.name) || "an item") + "” has no name."); mark(i, j, k); }
-          types.push({ name: { de: o.name.de.trim(), en: o.name.en.trim() }, price: o.price.trim(), available: o.available });
+          if (!label(o.name)) { problems.push("A type of “" + (label(it.name) || "an item") + "” has no name."); marks.push([i, j, k]); }
+          types.push({ name: { de: o.name.de.trim(), en: o.name.en.trim() }, price: tidyPrice(o.price), available: o.available });
         });
         if (types.length > 20) problems.push("“" + label(it.name) + "” has more than 20 types.");
         // An item whose types are all switched off is not shown.
         if (it.available && (types.length === 0 || types.some(function (t) { return t.available; }))) shown++;
         lines += 1 + types.length;
-        var item = { name: { de: it.name.de.trim(), en: it.name.en.trim() }, note: { de: it.note.de.trim(), en: it.note.en.trim() }, price: it.price.trim(), available: it.available };
+        var item = { name: { de: it.name.de.trim(), en: it.name.en.trim() }, note: { de: it.note.de.trim(), en: it.note.en.trim() }, price: tidyPrice(it.price), available: it.available };
         if (types.length) item.options = types;
         keep.items.push(item);
       });
@@ -443,6 +533,11 @@
     else if (shown === 0) problems.push("Every item is switched off, so the menu would be empty.");
     if (out.sections.length > 30) problems.push("The menu has more than 30 sections.");
     if (lines > 300) problems.push("The menu has more than 300 items and types.");
+    // A missing name in a folded section: open it first, so it shows.
+    var reopen = false;
+    marks.forEach(function (m) { var sc = menu.sections[m[0]]; if (sc && isFolded(sc)) { folded[sc._id] = false; reopen = true; } });
+    if (reopen) draw();
+    marks.forEach(function (m) { mark(m[0], m[1], m[2]); });
     return { menu: out, problems: problems };
   }
   // Highlights a missing name: a section's (j < 0), an item's, or
@@ -459,7 +554,7 @@
     busy = b;
     $("save").disabled = b || !dirty;
     $("discard").disabled = b || !dirty;
-    document.querySelectorAll("main input, main button, #addSection").forEach(function (n) { n.disabled = b; });
+    document.querySelectorAll("main input, main button, #addSection, #jump button").forEach(function (n) { n.disabled = b; });
     if (!b) draw(); // restores the per-button disabled states
   }
 
@@ -514,7 +609,7 @@
     return withIcons.then(function () { return call("loadMenu"); }).then(function (r) {
       var draft = LIVE && !keepStatus ? takeDraft() : null;
       var restored = draft && draft.version === r.version && draft.menu && Array.isArray(draft.menu.sections);
-      menu = prepare(restored ? draft.menu : r.menu); version = r.version; dirty = !!restored; open = {};
+      menu = prepare(restored ? draft.menu : r.menu); version = r.version; dirty = !!restored; open = {}; folded = {};
       setBusy(false);
       if (restored) status("Your unsaved changes are back. Check them, then press Save and publish.", "ok");
       else if (draft) status("The menu was changed somewhere else while you were signed out, so your unsaved changes could not be kept. Please make them again.", "bad");
@@ -538,7 +633,9 @@
     undoArmed = setTimeout(disarmUndo, 4000);
   });
   $("addSection").addEventListener("click", function () {
-    menu.sections.push({ _id: nextId++, title: { de: "", en: "" }, icon: "", items: [newItem()] });
+    var fresh = { _id: nextId++, title: { de: "", en: "" }, icon: "", items: [newItem()] };
+    folded[fresh._id] = false;
+    menu.sections.push(fresh);
     changed(); draw();
     var titles = document.querySelectorAll(".title-main"); titles[titles.length - 1].focus();
   });
