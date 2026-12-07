@@ -953,6 +953,14 @@
             },
             {
               "name": {
+                "de": "Fanta",
+                "en": "Fanta"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
                 "de": "Michel Orangensaft",
                 "en": "Michel orange juice"
               },
@@ -960,6 +968,18 @@
               "available": true
             }
           ]
+        },
+        {
+          "name": {
+            "de": "Fever-Tree",
+            "en": "Fever-Tree"
+          },
+          "note": {
+            "de": "Mixer",
+            "en": "Mixers"
+          },
+          "price": "99.99",
+          "available": true
         },
         {
           "name": {
