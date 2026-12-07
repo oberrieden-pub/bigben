@@ -553,8 +553,16 @@ const sizeKey = "bigben-menu-size";
             shut();
             if (!target) return;
             e.preventDefault();
+            // A section near the end cannot scroll up to the bar: the page
+            // runs out first. Only then, and only by as much as it needs,
+            // the card grows below the footer, so the section still comes
+            // to the top. Scrolling down without a jump never meets it.
+            const card = document.querySelector(".card");
+            card.style.paddingBottom = "";
             const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
             const top = window.scrollY + target.getBoundingClientRect().top - bar - 8;
+            const short = top - (document.documentElement.scrollHeight - window.innerHeight);
+            if (short > 0) card.style.paddingBottom = `${parseFloat(getComputedStyle(card).paddingBottom) + Math.ceil(short)}px`;
             window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
             // For keyboards and screen readers, carry on from the heading.
             const h = target.querySelector("h2");
