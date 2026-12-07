@@ -777,15 +777,25 @@
         },
         {
           "name": {
-            "de": "Hibiki",
-            "en": "Hibiki"
+            "de": "Japanischer Whisky",
+            "en": "Japanese whisky"
           },
           "note": {
-            "de": "Japanischer Whisky, 2 cl",
-            "en": "Japanese, 2 cl"
+            "de": "2 cl",
+            "en": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Hibiki",
+                "en": "Hibiki"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     },
