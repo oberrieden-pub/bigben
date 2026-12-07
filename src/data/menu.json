@@ -586,6 +586,14 @@
               },
               "price": "99.99",
               "available": true
+            },
+            {
+              "name": {
+                "de": "Diplomático",
+                "en": "Diplomático"
+              },
+              "price": "99.99",
+              "available": true
             }
           ]
         }
