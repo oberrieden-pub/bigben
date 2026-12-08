@@ -489,6 +489,19 @@ const homes = { en: "/menu", de: "/menu/de" };
         gap: 9px;
       }
       h2 :global(.micon) { width: 26px; height: 26px; flex: none; color: #531c23 }
+      /* The heading itself, icon and title, is a link to its own section:
+         a tap brings the section up to the top of the screen. It looks
+         like the heading, nothing more. */
+      .self {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .self:focus-visible { outline: 2px solid var(--deep, #531c23); outline-offset: 2px; border-radius: 4px }
       .up {
         position: relative;
         flex: none;
@@ -595,7 +608,7 @@ const homes = { en: "/menu", de: "/menu/de" };
           return (
             <section id={s.id} class={tintOf(s.icon)}>
               <div class="head">
-                <h2><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></h2>
+                <h2><a class="self" href={`#${s.id}`}><MenuIcon name={s.icon} /><span lang={as(tl)}>{title}</span></a></h2>
                 <a class="up" href="#overview" aria-label={copy.backLabel} title={copy.backLabel}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></a>
               </div>
               <ul>
@@ -758,7 +771,7 @@ const homes = { en: "/menu", de: "/menu/de" };
           hands.forEach((t) => window.addEventListener(t, stop, { passive: true }));
           wait();
         };
-        document.querySelectorAll(".navpanel a, .contents a, a.up").forEach((a) =>
+        document.querySelectorAll(".navpanel a, .contents a, a.up, a.self").forEach((a) =>
           a.addEventListener("click", (e) => {
             const target = document.getElementById(a.getAttribute("href").slice(1));
             shut();
