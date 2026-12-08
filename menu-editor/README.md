@@ -71,7 +71,7 @@ needs no review of it. Its secret does not expire.
 ## Setup (once, about 40 minutes)
 
 The clicks below follow Cloudflare's own documentation as of December 2026,
-and the Zero Trust menu as seen in the pub's account on 8 December 2026.
+and the Zero Trust screens as seen in the pub's account on 8 December 2026.
 Cloudflare renames menus every so often; if a label differs, the thing to look
 for is given in brackets.
 
@@ -110,17 +110,21 @@ controls, ... Integrations, Settings.
    - **Save**.
 
 3. **The protected address** (an application). **Access controls** →
-   **Applications** → **Create new application** (or *Add an application*) →
-   **Self-hosted and private** (or *Self-hosted*):
-   - Application name: `Big Ben Menu`
-   - **Add public hostname**: subdomain `edit`, Domain `oberrieden.pub`.
-   - Access policies: **Select existing policies** → `Editors`.
-   - Session duration: **1 month**.
-   - Login methods: leave as they are for now (step 7 changes them).
-   - **Create** (or *Next* through the remaining pages, then *Save*).
+   **Applications** → **Create new application** → **Self-hosted and
+   private**. One long page, top to bottom:
+   - *Destinations* → Public hostnames: Subdomain `edit`, Domain
+     `oberrieden.pub`, Path empty.
+   - *Access policies* → **Add existing policy** → `Editors`. (Or **Create
+     new policy** here, with the settings of step 2.)
+   - *Authentication*: leave **Accept all available identity providers** on
+     for now; step 9 changes it.
+   - *Preview* should read: All authenticated users → Editors →
+     edit.oberrieden.pub.
+   - *Details*: Name `Big Ben Menu`, Session Duration **1 month**.
+   - **Create**.
 
 4. **The application's tag.** **Access controls** → **Applications** →
-   `Big Ben Menu` → **Edit** → **Additional settings** (or *Overview*): copy
+   `Big Ben Menu` → **Edit** → the **Additional settings** tab at the top: copy
    the **Application Audience (AUD) Tag**, a long string of letters and
    numbers. It is used in step 11.
 
@@ -163,9 +167,10 @@ your own. Google also renames things; the wording on screen wins.
      then shows your name and address. If it says the redirect URI does not
      match, the team domain in step 6 is wrong.
 9. Zero Trust → **Access controls** → **Applications** → `Big Ben Menu` →
-   **Edit** → **Login methods**: tick **Google** only (untick *One-time
-   PIN*), switch on **Apply instant authentication** so it goes straight to
-   Google, **Save**.
+   **Edit** → *Authentication*: switch off **Accept all available identity
+   providers**, choose **Google** under *Choose available identity providers
+   for this application* (not *One-time PIN*), switch on **Apply instant
+   authentication** so it goes straight to Google, and **Save**.
 
 ### D. Cloudflare: the Worker (the page itself)
 
