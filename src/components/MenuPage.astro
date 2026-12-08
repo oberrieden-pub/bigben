@@ -688,50 +688,83 @@ const homes = { en: "/menu", de: "/menu/de" };
         // it is needed: once the reader scrolls back up far enough that it
         // is out of sight, it goes, so scrolling down again ends at the
         // card's normal edge. Taking it away then moves nothing on screen.
-        // It is watched only after the jump has arrived (or 1.5 s, if a
-        // finger stopped it on the way), not while the page glides there.
-        let landing = null;
+        // It is watched only once the jump has finished, not while the page
+        // glides there.
         let armed = false;
-        let failsafe = 0;
-        const settle = () => {
-          clearTimeout(failsafe);
-          armed = true;
-        };
         window.addEventListener("scroll", () => {
-          if (!card.style.marginBottom) return;
-          if (!armed) {
-            if (Math.abs(window.scrollY - landing) < 2) settle();
-            return;
-          }
+          if (!armed || !card.style.marginBottom) return;
           const extra = parseFloat(card.style.marginBottom);
           if (window.scrollY <= document.documentElement.scrollHeight - window.innerHeight - extra) {
             card.style.marginBottom = "";
             armed = false;
           }
         }, { passive: true });
+
+        // A phone's address bar hides as the page scrolls down, so the
+        // screen gets taller during the jump. The space below the card is
+        // sized for the tallest the screen can get (100lvh), or the last
+        // sections would stop short of the top by the bar's height.
+        const probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none";
+        document.body.append(probe);
+        const tallest = () => Math.max(window.innerHeight, probe.offsetHeight);
+
+        // Where the page must be for the target to sit just below the bar,
+        // adding the space below the card if the page would run out first.
+        // Only then, and only by as much as it needs: scrolling down
+        // without a jump never meets it.
+        const aim = (target) => {
+          const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+          const top = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - bar - 8));
+          const extra = parseFloat(card.style.marginBottom) || 0;
+          const short = top - (document.documentElement.scrollHeight - extra - tallest());
+          card.style.marginBottom = short > 0 ? `${Math.ceil(short)}px` : "";
+          return top;
+        };
+
+        // The jump. When the glide has stopped, it checks where the section
+        // actually is and puts it right if anything moved it on the way
+        // (the address bar, a late font, the browser's own rounding). A
+        // finger, wheel or key during the glide hands control back at once.
+        const hands = ["touchstart", "wheel", "keydown"];
+        let done = null;
+        const go = (target) => {
+          done?.();
+          armed = false;
+          card.style.marginBottom = "";
+          window.scrollTo({ top: aim(target), behavior: calm.matches ? "auto" : "smooth" });
+          let quiet = 0;
+          let limit = 0;
+          const wait = () => {
+            clearTimeout(quiet);
+            quiet = setTimeout(land, 150);
+          };
+          const stop = () => {
+            clearTimeout(quiet);
+            clearTimeout(limit);
+            window.removeEventListener("scroll", wait);
+            hands.forEach((t) => window.removeEventListener(t, stop));
+            done = null;
+            armed = true;
+          };
+          const land = () => {
+            const top = aim(target);
+            if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top, behavior: "auto" });
+            stop();
+          };
+          done = stop;
+          limit = setTimeout(land, 2500);
+          window.addEventListener("scroll", wait, { passive: true });
+          hands.forEach((t) => window.addEventListener(t, stop, { passive: true }));
+          wait();
+        };
         document.querySelectorAll(".navpanel a, .contents a, a.up").forEach((a) =>
           a.addEventListener("click", (e) => {
             const target = document.getElementById(a.getAttribute("href").slice(1));
             shut();
             if (!target) return;
             e.preventDefault();
-            // A section near the end cannot scroll up to the bar: the page
-            // runs out first. Only then, and only by as much as it needs,
-            // the page gets maroon space below the card, so the section
-            // still comes to the top. Scrolling down without a jump never
-            // meets it.
-            card.style.marginBottom = "";
-            armed = false;
-            clearTimeout(failsafe);
-            const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
-            const top = Math.round(window.scrollY + target.getBoundingClientRect().top - bar - 8);
-            const short = top - (document.documentElement.scrollHeight - window.innerHeight);
-            if (short > 0) {
-              card.style.marginBottom = `${Math.ceil(short)}px`;
-              landing = top;
-              failsafe = setTimeout(settle, 1500);
-            }
-            window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+            go(target);
             // For keyboards and screen readers, carry on from the heading.
             const h = target.querySelector("h1, h2");
             h.tabIndex = -1;
