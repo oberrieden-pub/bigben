@@ -70,92 +70,168 @@ needs no review of it. Its secret does not expire.
 
 ## Setup (once, about 40 minutes)
 
+The clicks below follow Cloudflare's own documentation as of December 2026,
+and the Zero Trust menu as seen in the pub's account on 8 December 2026.
+Cloudflare renames menus every so often; if a label differs, the thing to look
+for is given in brackets.
+
+The order matters a little: everything on Cloudflare can be built first, and
+the two keys that must come from the pub's own Google and GitHub accounts go
+in at the end. Until they do, the address is already protected, it just does
+not work yet.
+
+### A. Cloudflare: the gate (Zero Trust)
+
+Signed in at dash.cloudflare.com, in the account that holds oberrieden.pub.
+In the left-hand menu, under **Protect & connect**, open **Zero Trust**. Its
+menu opens underneath: Overview, Insights & Logs, Team & Resources, Access
+controls, ... Integrations, Settings.
+
+1. **Team name.** The **Overview** page shows it on the right under *Account
+   details*, with the plan (*Zero Trust Free*). Cloudflare may have made one
+   up (two words and a number). It appears in the address bar for a moment
+   at every sign-in, so give it a proper one: **Settings** (bottom of the
+   Zero Trust menu) → team name → **Edit**, for example `bigben`. The *team
+   domain* is then `bigben.cloudflareaccess.com`; it is used in steps 5, 8
+   and 11. Write it down.
+
+   If Zero Trust has never been opened on the account, Cloudflare first asks
+   for a team name and a plan. Choose **Zero Trust Free**. Cloudflare asks
+   for payment details even for the free plan and does not charge them; it
+   is the pub's card, so that is the landlord's call.
+
+2. **The list of editors** (a policy). **Access controls** → **Policies** →
+   **Add a policy**:
+   - Policy name: `Editors`
+   - Action: **Allow**
+   - Session duration: **1 month**
+   - Rules → Include → selector **Emails** → the landlord's, the backup's and
+     Dan's Google addresses, one per line.
+   - **Save**.
+
+3. **The protected address** (an application). **Access controls** →
+   **Applications** → **Create new application** (or *Add an application*) →
+   **Self-hosted and private** (or *Self-hosted*):
+   - Application name: `Big Ben Menu`
+   - **Add public hostname**: subdomain `edit`, Domain `oberrieden.pub`.
+   - Access policies: **Select existing policies** → `Editors`.
+   - Session duration: **1 month**.
+   - Login methods: leave as they are for now (step 7 changes them).
+   - **Create** (or *Next* through the remaining pages, then *Save*).
+
+4. **The application's tag.** **Access controls** → **Applications** →
+   `Big Ben Menu` → **Edit** → **Additional settings** (or *Overview*): copy
+   the **Application Audience (AUD) Tag**, a long string of letters and
+   numbers. It is used in step 11.
+
+### B. Google: the sign-in (the pub's Google account)
+
+At console.cloud.google.com, **signed in as the pub's Google account**, not
+your own. Google also renames things; the wording on screen wins.
+
+5. Project picker at the top → **New project** → name `Big Ben Menu
+   sign-in` → **Create**. Make sure the new project is selected at the top.
+   Then menu → **APIs & Services** → **Credentials** → **Configure consent
+   screen** → **Get started**:
+   - App name `Big Ben Menu`; User support email: the pub's address.
+   - Audience: **External**.
+   - Contact information: the pub's address. Agree, **Continue**, **Create**.
+   - Then **Audience** (left menu) → **Publish app** → Confirm, so it says
+     *In production*. With only name and email asked for, Google needs no
+     verification, and sign-ins do not run out after 7 days as they do in
+     *Testing*.
+6. **Clients** (left menu; or *Create OAuth client* on the overview) →
+   **Create client**:
+   - Application type **Web application**, name `Cloudflare Access`.
+   - Authorised JavaScript origins → **Add URI** →
+     `https://bigben.cloudflareaccess.com` (your team domain from step 1).
+   - Authorised redirect URIs → **Add URI** →
+     `https://bigben.cloudflareaccess.com/cdn-cgi/access/callback`
+   - **Create**. Copy the **Client ID** and the **Client secret** now: Google
+     shows the secret only once.
+7. **IAM & Admin** → **IAM** → **Grant access**: Dan's Google address, role
+   **Owner**, so Google's warnings about this project (see "Over the years")
+   reach him too.
+
+### C. Cloudflare again: Google as the way in
+
+8. Zero Trust → **Integrations** → **Identity providers** → **Add new
+   identity provider** → **Google**:
+   - Name `Google`; **App ID**: the Client ID from step 6; **Client Secret**:
+     the secret from step 6. Leave PKCE as it is. **Save**.
+   - Back in the list, **Test** next to Google: a Google sign-in opens and
+     then shows your name and address. If it says the redirect URI does not
+     match, the team domain in step 6 is wrong.
+9. Zero Trust → **Access controls** → **Applications** → `Big Ben Menu` →
+   **Edit** → **Login methods**: tick **Google** only (untick *One-time
+   PIN*), switch on **Apply instant authentication** so it goes straight to
+   Google, **Save**.
+
+### D. Cloudflare: the Worker (the page itself)
+
 Merge first: the Worker loads `Editor.html` and starts `menu.yml` from main.
 
-**GitHub**, as an owner of the `oberrieden-pub` organisation:
+10. Back to the main Cloudflare menu → **Workers & Pages** (under *Build* or
+    *Compute*) → **Create application** → **Start with Hello World!** (a
+    template, not a Git repository) → name it `bigben-menu` → **Deploy**.
+    Then **Edit code**: select everything in the editor, delete it, paste the
+    whole of this folder's `worker.js`, and press **Deploy**.
+11. The Worker → **Settings** → **Variables and Secrets** → **Add**:
+    - Type **Text**, name `ACCESS_TEAM`, value `bigben.cloudflareaccess.com`
+      (your team domain, no https://)
+    - **Add variable**: type **Text**, name `ACCESS_AUD`, value the tag from
+      step 4
+    - **Deploy**.
+12. The Worker → **Settings** → **Domains & Routes**:
+    - **Add** → **Custom domain** → `edit.oberrieden.pub` → **Add custom
+      domain**. Cloudflare makes the DNS record itself.
+    - On the `workers.dev` line → **Disable** → confirm. If a *Preview URLs*
+      line is shown, disable that too. They are second addresses for the
+      same Worker that Access does not cover. The Worker refuses them anyway
+      (no Access token), but there is no reason to leave them open.
+13. Optional: the Worker → **Settings** → **Observability** → switch on
+    **Workers Logs**, so the log shows who saved and when.
 
-1. Organisation settings → Personal access tokens: allow fine-grained tokens
-   with no expiry (by default the organisation caps them at 366 days).
-2. Signed in as the pub's GitHub account: Settings → Developer settings →
-   Personal access tokens → Fine-grained tokens → Generate new token.
-   - Name: `Big Ben Menu editor`
-   - Resource owner: `oberrieden-pub`
-   - Expiration: No expiration
-   - Repository access: Only select repositories → `bigben`
-   - Repository permissions: **Actions: Read and write**. Nothing else.
+At this point `https://edit.oberrieden.pub/api/check` asks for a Google
+sign-in and then says the publishing key is missing. That is expected.
 
-   Generate it and keep it for step 9.
-3. If the organisation asks for approval of the token, approve it under
-   Organisation settings → Personal access tokens → Pending requests.
+### E. GitHub: the publishing key (the pub's GitHub account)
 
-**Cloudflare**, in the account that holds oberrieden.pub:
+As an owner of the `oberrieden-pub` organisation:
 
-4. Open **Zero Trust**. Pick a team name, for example `bigben`, which makes
-   the team domain `bigben.cloudflareaccess.com`. Choose the **Free** plan.
+14. Organisation **Settings** → **Personal access tokens** → **Settings**:
+    allow fine-grained tokens, and set the maximum lifetime to allow **no
+    expiry** (by default it caps them at 366 days).
+15. **Signed in as the pub's GitHub account**: profile picture → **Settings**
+    → **Developer settings** → **Personal access tokens** → **Fine-grained
+    tokens** → **Generate new token**:
+    - Name `Big Ben Menu editor`; Resource owner `oberrieden-pub`;
+      Expiration **No expiration**.
+    - Repository access: **Only select repositories** → `bigben`.
+    - Permissions → Repository permissions → **Actions: Read and write**.
+      Nothing else.
+    - **Generate token** and copy it.
+16. If the organisation asks for approval: Organisation **Settings** →
+    **Personal access tokens** → **Pending requests** → approve.
+17. Cloudflare → the Worker → **Settings** → **Variables and Secrets** →
+    **Add** → type **Secret**, name `GITHUB_TOKEN`, value the token →
+    **Deploy**.
 
-**Google Cloud**, signed in as the pub's Google account
-(console.cloud.google.com):
+### F. Check, and the phones
 
-5. Create a project called `Big Ben Menu sign-in`. In it, open **Google Auth
-   Platform** (the OAuth consent screen):
-   - App name `Big Ben Menu`, the pub's address as support and contact email,
-     Audience **External**.
-   - Audience → **Publish app**, so it is "In production". With only name and
-     email asked for, Google needs no verification, and sign-ins do not run
-     out after 7 days as they do in "Testing".
-6. Clients → Create client → **Web application**, named `Cloudflare Access`:
-   - Authorised JavaScript origins: `https://bigben.cloudflareaccess.com`
-   - Authorised redirect URIs: `https://bigben.cloudflareaccess.com/cdn-cgi/access/callback`
-
-   (with your team name). Copy the client ID and the client secret now: Google
-   shows the secret only once.
-7. IAM & Admin → IAM → Grant access: Dan's Google address, role **Owner**. Then
-   Google's warnings about this project (see "Over the years") reach him too.
-
-**Cloudflare again:**
-
-8. Zero Trust → Integrations → Identity providers → Add → **Google**. Paste
-   the client ID and secret, save, and press **Test**: it should show your
-   Google name and address.
-9. Zero Trust → Access → Applications → Add an application → **Self-hosted**:
-   - Name `Big Ben Menu`, session duration **1 month**
-   - Public hostname: `edit.oberrieden.pub`
-   - Login methods: **Google only** (switch off One-time PIN), and turn on
-     instant authentication so it goes straight to Google
-   - Policy: name `Editors`, action **Allow**, Include → **Emails**: the
-     landlord's, the backup's and Dan's Google addresses
-
-   Save, then copy the application's **Application Audience (AUD) Tag**.
-10. Workers & Pages → Create → Worker → start from "Hello world", name it
-    `bigben-menu`, Deploy. Then **Edit code**, replace everything with this
-    folder's `worker.js`, and Deploy.
-11. The Worker's Settings → Variables and Secrets → Add:
-    - `GITHUB_TOKEN`, type **Secret**: the key from step 2
-    - `ACCESS_TEAM`, type Text: `bigben.cloudflareaccess.com`
-    - `ACCESS_AUD`, type Text: the tag from step 9
-12. The Worker's Settings → Domains & Routes:
-    - Add → Custom domain → `edit.oberrieden.pub`
-    - workers.dev → **Disable**, and Preview URLs → **Disable** if offered.
-      They are second addresses for the same Worker that Access does not
-      cover. The Worker would refuse them anyway (no Access token), but there
-      is no reason to leave them open.
-13. Open `https://edit.oberrieden.pub/api/check`, sign in with Google. It
+18. Open `https://edit.oberrieden.pub/api/check` and sign in with Google. It
     should say `"All good"` with your address and the number of menu
     sections. Anything else names what is wrong.
-14. Optional: Settings → Observability → turn on **Workers Logs**, so the
-    Worker's log shows who saved and when.
-
-**Each editor's phone:**
-
-15. Open `edit.oberrieden.pub`, sign in with Google, and add it to the home
-    screen as **Big Ben Menu**.
+19. On each editor's phone: open `edit.oberrieden.pub`, sign in with Google,
+    and add it to the home screen as **Big Ben Menu**.
 
 ## Who can edit
 
-Zero Trust → Access → Applications → Big Ben Menu → Policies → **Editors**:
-add or remove Google addresses and save. It applies straight away. To throw
-someone out at once, also revoke their session (Zero Trust → My Team → Users →
-the person → Revoke session). Nothing else holds a list of editors.
+Zero Trust → **Access controls** → **Policies** → `Editors` → add or remove a
+Google address → **Save**. It applies straight away. To throw someone out at
+once as well: Zero Trust → **Team & Resources** → **Users** → tick the person
+→ **Action** → **Revoke**. Revoking alone does not stop them signing in again;
+taking them off the Editors list does. Nothing else holds a list of editors.
 
 ## Over the years
 
@@ -184,10 +260,10 @@ the person → Revoke session). Nothing else holds a list of editors.
 | Cloudflare says the account has no access | The Google address is not on the Editors list | Add it (see "Who can edit"), or sign in with the right Google account |
 | Google: "deleted_client" or "invalid_client" | The Google sign-in client was deleted after six months unused, or its secret changed | Restore it in Google Cloud (within 30 days), or make a new client (step 6) and paste it into Cloudflare (step 8) |
 | "Your sign-in has run out" | The one-month session ended while the page was open | Reload and sign in; the unsaved changes come back |
-| "the website refused the publishing key" | The GitHub key was revoked or deleted | Make a new key (steps 2 and 3), put it in the Worker's `GITHUB_TOKEN` secret |
+| "the website refused the publishing key" | The GitHub key was revoked or deleted | Make a new key (steps 15 and 16), put it in the Worker's `GITHUB_TOKEN` secret (step 17) |
 | "The website refused this menu" | The workflow's checks failed | See the failed "Update the menu" run in the repository's Actions tab |
 | "changed somewhere else" | The menu changed since the page was opened | Reload the page and make the change again |
-| "The editing page is not set up yet" | A variable or the secret is missing in the Worker | Step 11 |
+| "The editing page is not set up yet" | A variable or the secret is missing in the Worker | Steps 11 and 17 |
 | "The editing page and this Worker do not match" | `Editor.html` on main lost its `data-api=""` | Put it back |
 
 ## Trying it without Cloudflare
