@@ -3,6 +3,15 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Nothing in these is part of the website: notes, the print files, and
+    # the editing page (the Worker reads that straight from main). Pushes
+    # that touch only these do not deploy. A push touching anything else
+    # deploys as before, and the menu editor starts this workflow itself.
+    paths-ignore:
+      - "**.md"
+      - "print/**"
+      - "menu-editor/**"
+      - ".gitignore"
   workflow_dispatch:
 
 permissions:
@@ -15,9 +24,14 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# One job: build, then publish. A second job would wait about ten seconds
+# for a fresh machine just to run the publish step.
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,12 +66,5 @@ jobs:
         with:
           path: dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
