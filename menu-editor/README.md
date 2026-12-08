@@ -1,7 +1,7 @@
 # Big Ben Menu: the menu editing page
 
 A small page at **edit.oberrieden.pub**. The landlord opens it on his phone,
-signs in with Google, changes the menu, and presses **Save and publish**.
+signs in, changes the menu, and presses **Save and publish**.
 About two minutes later `oberrieden.pub/menu` shows the new menu. The table QR
 cards (`print/menu-cards.pdf`) point at that page, so they never need
 reprinting.
@@ -12,16 +12,18 @@ short list of things that can go wrong over the years.
 ## How it works
 
     phone ──> Cloudflare Access ──> Worker ──────────> GitHub "Update the menu"
-              (Google sign-in,      (worker.js:         workflow (menu.yml):
+              (sign-in,             (worker.js:         workflow (menu.yml):
                the list of          serves Editor.html  checks the menu, commits
                editors)             from main, reads    src/data/menu.json as the
                                     and sends the menu) Actions bot, deploys
 
-- **Sign-in is Google's, the gate is Cloudflare's.** Cloudflare Access stands
-  in front of edit.oberrieden.pub and lets in only the Google addresses on
-  its "Editors" list. There is no login code of our own. The Worker still
-  checks Access's signed token on every request, so nothing reaches the menu
-  without passing Access.
+- **The gate is Cloudflare's, and so is the sign-in.** Cloudflare Access
+  stands in front of edit.oberrieden.pub and lets in only the addresses on
+  its "Editors" list. People sign in with their **Cloudflare account** (which
+  the landlord and Dan open with Google), and anyone without one can be given
+  an **emailed one-time code** instead. There is no login code of our own.
+  The Worker still checks Access's signed token on every request, so nothing
+  reaches the menu without passing Access.
 - **The list of editors is in one place**, the Access policy (see "Who can
   edit" below). Currently: the landlord, a backup, and Dan.
 - **The menu lives in the site only**, in `src/data/menu.json`. The page reads
@@ -29,7 +31,7 @@ short list of things that can go wrong over the years.
   a commit, so any change can be seen and undone in the repository's history.
 - **No editor's name or address reaches the public repository.** The commit
   is made as `github-actions[bot]`. The Worker's own logs record who saved.
-- **Guests' phones only ever load oberrieden.pub.** Cloudflare, Google and
+- **Guests' phones only ever load oberrieden.pub.** Cloudflare and
   GitHub's API are involved only while the menu is being edited.
 - **A bad menu cannot go live.** The page checks it before sending, and
   `scripts/menu-apply.mjs` checks it again in the workflow, with the same
@@ -46,8 +48,7 @@ change to `worker.js` needs pasting into Cloudflare.
 
 ## Costs
 
-None beyond the domain. The Google sign-in client costs nothing and needs no
-billing account. The Worker runs on Cloudflare's free plan (100,000 requests a
+None beyond the domain. The Worker runs on Cloudflare's free plan (100,000 requests a
 day; this uses a few dozen a month; going over gives an error page, not a
 bill), and Access on the Zero Trust free plan. GitHub Actions is free for a
 public repository.
@@ -64,21 +65,21 @@ It is set to **never expire**, because nobody will remember to renew it, and
 with that little power an expiry date adds a failure without adding much
 safety. It is stored as a secret in the Worker, not in the repository.
 
-**The Google sign-in client** only lets Cloudflare ask Google "who is this?"
-(name and email). It gives no access to anyone's Google account, so Google
-needs no review of it. Its secret does not expire.
+**No Google key.** Sign-in goes through Cloudflare's own accounts (and,
+for anyone else, an emailed code), so there is no Google Cloud project to
+keep alive. Google sign-in on the page itself is possible but optional; see
+"C. Optional: Google sign-in" in the setup.
 
-## Setup (once, about 40 minutes)
+## Setup (once, about 30 minutes)
 
 The clicks below follow Cloudflare's own documentation as of December 2026,
 and the Zero Trust screens as seen in the pub's account on 8 December 2026.
 Cloudflare renames menus every so often; if a label differs, the thing to look
 for is given in brackets.
 
-The order matters a little: everything on Cloudflare can be built first, and
-the two keys that must come from the pub's own Google and GitHub accounts go
-in at the end. Until they do, the address is already protected, it just does
-not work yet.
+Everything on Cloudflare comes first; the one key that must come from the
+pub's own GitHub account goes in at the end. Until it does, the address is
+already protected, it just does not work yet.
 
 ### A. Cloudflare: the gate (Zero Trust)
 
@@ -106,7 +107,8 @@ controls, ... Integrations, Settings.
    - Action: **Allow**
    - Session duration: **1 month**
    - Rules → Include → selector **Emails** → the landlord's, the backup's and
-     Dan's Google addresses, one per line.
+     Dan's addresses, one per line. For the landlord and Dan, the address
+     their Cloudflare login uses.
    - **Save**.
 
 3. **The protected address** (an application). **Access controls** →
@@ -116,8 +118,8 @@ controls, ... Integrations, Settings.
      `oberrieden.pub`, Path empty.
    - *Access policies* → **Add existing policy** → `Editors`. (Or **Create
      new policy** here, with the settings of step 2.)
-   - *Authentication*: leave **Accept all available identity providers** on
-     for now; step 9 changes it.
+   - *Authentication*: leave **Accept all available identity providers**
+     on.
    - *Preview* should read: All authenticated users → Editors →
      edit.oberrieden.pub.
    - *Details*: Name `Big Ben Menu`, Session Duration **1 month**.
@@ -128,49 +130,43 @@ controls, ... Integrations, Settings.
    the **Application Audience (AUD) Tag**, a long string of letters and
    numbers. It is used in step 11.
 
-### B. Google: the sign-in (the pub's Google account)
+### B. How editors sign in
 
-At console.cloud.google.com, **signed in as the pub's Google account**, not
-your own. Google also renames things; the wording on screen wins.
+5. **Members of the pub's Cloudflare account** (the landlord, Dan) need
+   nothing more. A new Zero Trust organisation's only sign-in method is
+   **Cloudflare**, set to *Restrict to account members*: the sign-in page
+   says "Log in to Big Ben Menu, Sign in with: Cloudflare", which goes to
+   the usual Cloudflare login (Google, and the account's own two-step
+   check), then back to the editor. Tested 8 December 2026: an address on
+   the Editors list got through. Being a member is not enough on its own:
+   the address must also be on the Editors list.
+6. **Anyone else** (a backup who should not have a login to the pub's
+   Cloudflare account): add the emailed code. Zero Trust → **Integrations**
+   → **Identity providers** → **Add new identity provider** →
+   **One-time PIN**. With *Accept all available identity providers* on
+   (step 3), the sign-in page then offers both. They type their address,
+   press **Send login code**, and type the code from the email (from
+   noreply@notify.cloudflare.com; it lasts 10 minutes). Only addresses on
+   the Editors list are ever sent a code; anyone else is told one was sent,
+   and nothing arrives.
+7. (Spare number, kept so the steps below keep their numbers.)
 
-5. Project picker at the top → **New project** → name `Big Ben Menu
-   sign-in` → **Create**. Make sure the new project is selected at the top.
-   Then menu → **APIs & Services** → **Credentials** → **Configure consent
-   screen** → **Get started**:
-   - App name `Big Ben Menu`; User support email: the pub's address.
-   - Audience: **External**.
-   - Contact information: the pub's address. Agree, **Continue**, **Create**.
-   - Then **Audience** (left menu) → **Publish app** → Confirm, so it says
-     *In production*. With only name and email asked for, Google needs no
-     verification, and sign-ins do not run out after 7 days as they do in
-     *Testing*.
-6. **Clients** (left menu; or *Create OAuth client* on the overview) →
-   **Create client**:
-   - Application type **Web application**, name `Cloudflare Access`.
-   - Authorised JavaScript origins → **Add URI** →
-     `https://bigben.cloudflareaccess.com` (your team domain from step 1).
-   - Authorised redirect URIs → **Add URI** →
-     `https://bigben.cloudflareaccess.com/cdn-cgi/access/callback`
-   - **Create**. Copy the **Client ID** and the **Client secret** now: Google
-     shows the secret only once.
-7. **IAM & Admin** → **IAM** → **Grant access**: Dan's Google address, role
-   **Owner**, so Google's warnings about this project (see "Over the years")
-   reach him too.
+### C. Optional: Google sign-in
 
-### C. Cloudflare again: Google as the way in
+Not needed. Only if the landlord would rather tap "Google" than go through
+the Cloudflare login: create an OAuth client in the pub's Google account
+(console.cloud.google.com → new project → **APIs & Services** →
+**Credentials** → **Configure consent screen**, External, then **Publish
+app**; then **Create OAuth client**, Web application, origin
+`https://<team>.cloudflareaccess.com`, redirect URI
+`https://<team>.cloudflareaccess.com/cdn-cgi/access/callback`), and:
 
 8. Zero Trust → **Integrations** → **Identity providers** → **Add new
-   identity provider** → **Google**:
-   - Name `Google`; **App ID**: the Client ID from step 6; **Client Secret**:
-     the secret from step 6. Leave PKCE as it is. **Save**.
-   - Back in the list, **Test** next to Google: a Google sign-in opens and
-     then shows your name and address. If it says the redirect URI does not
-     match, the team domain in step 6 is wrong.
-9. Zero Trust → **Access controls** → **Applications** → `Big Ben Menu` →
-   **Edit** → *Authentication*: switch off **Accept all available identity
-   providers**, choose **Google** under *Choose available identity providers
-   for this application* (not *One-time PIN*), switch on **Apply instant
-   authentication** so it goes straight to Google, and **Save**.
+   identity provider** → **Google**: **App ID** = the client ID, **Client
+   Secret** = the secret, **Save**, then **Test**.
+9. Google then appears as a third button. Google deletes a client nobody
+   has used for six months (with 30 days' warning), so if it is added,
+   someone must sign in with it now and then.
 
 ### D. Cloudflare: the Worker (the page itself)
 
@@ -209,8 +205,7 @@ Merge first: the Worker loads `Editor.html` and starts `menu.yml` from main.
     already be), so the log shows who saved and when.
 
 At this point `https://edit.oberrieden.pub/api/check` asks for a sign-in
-(an emailed code until step 9, Google after) and
-then shows `"The editing page is not set up yet. Please tell Dan."`: the
+and then shows `"The editing page is not set up yet. Please tell Dan."`: the
 GitHub key is still missing, so that is expected. If it says "Hello World!",
 step 10's paste did not deploy.
 
@@ -238,28 +233,26 @@ As an owner of the `oberrieden-pub` organisation:
 
 ### F. Check, and the phones
 
-18. Open `https://edit.oberrieden.pub/api/check` and sign in with Google. It
+18. Open `https://edit.oberrieden.pub/api/check` and sign in. It
     should say `"All good"` with your address and the number of menu
     sections. Anything else names what is wrong.
-19. On each editor's phone: open `edit.oberrieden.pub`, sign in with Google,
+19. On each editor's phone: open `edit.oberrieden.pub`, sign in,
     and add it to the home screen as **Big Ben Menu**.
 
 ## Who can edit
 
-Zero Trust → **Access controls** → **Policies** → `Editors` → add or remove a
-Google address → **Save**. It applies straight away. To throw someone out at
+Zero Trust → **Access controls** → **Policies** → `Editors` → add or remove
+an address → **Save**. It applies straight away. To throw someone out at
 once as well: Zero Trust → **Team & Resources** → **Users** → tick the person
 → **Action** → **Revoke**. Revoking alone does not stop them signing in again;
 taking them off the Editors list does. Nothing else holds a list of editors.
+Someone who is not a member of the pub's Cloudflare account signs in with
+the emailed code (step 6), so adding a backup never means giving them a
+login to the account.
 
 ## Over the years
 
-- **Google deletes a sign-in client that has not been used for six months.**
-  Every sign-in counts as use, and with a one-month session the landlord's
-  normal editing keeps it alive. If the menu goes untouched for half a year,
-  Google emails the project's owners 30 days before deleting it, and it can
-  be restored for 30 days after. Signing in once every few months, or acting
-  on that email, is all it takes.
+- **Sign-in** needs no upkeep unless Google sign-in was added (step 9).
 - **The GitHub key** never expires; it only stops if someone revokes it.
 - **Cloudflare** needs nothing recurring.
 
@@ -276,8 +269,9 @@ taking them off the Editors list does. Nothing else holds a list of editors.
 
 | They see | Cause | Fix |
 |---|---|---|
-| Cloudflare says the account has no access | The Google address is not on the Editors list | Add it (see "Who can edit"), or sign in with the right Google account |
-| Google: "deleted_client" or "invalid_client" | The Google sign-in client was deleted after six months unused, or its secret changed | Restore it in Google Cloud (within 30 days), or make a new client (step 6) and paste it into Cloudflare (step 8) |
+| Cloudflare says the account has no access | The address is not on the Editors list, or (with the Cloudflare button) the person is not a member of the pub's Cloudflare account | Add the address (see "Who can edit"); for a non-member, use the emailed code (step 6) |
+| "A code has been emailed" but nothing arrives | The address is not on the Editors list, or the email went to spam | Check the list; look for noreply@notify.cloudflare.com |
+| Google: "deleted_client" or "invalid_client" | Only if Google sign-in was added: the client was deleted after six months unused | Restore it in Google Cloud (within 30 days), or use the Cloudflare button or the emailed code instead |
 | "Your sign-in has run out" | The one-month session ended while the page was open | Reload and sign in; the unsaved changes come back |
 | "the website refused the publishing key" | The GitHub key was revoked or deleted | Make a new key (steps 15 and 16), put it in the Worker's `GITHUB_TOKEN` secret (step 17) |
 | "The website refused this menu" | The workflow's checks failed | See the failed "Update the menu" run in the repository's Actions tab |
