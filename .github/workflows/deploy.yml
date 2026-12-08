@@ -20,14 +20,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build with Astro
-        # Installs dependencies, runs the build, and uploads dist/ as the
-        # Pages artifact. Image processing takes a couple of minutes.
-        uses: withastro/action@v3
+
+      # Astro 7 needs Node 22.12 or later.
+      - uses: actions/setup-node@v4
         with:
-          # The action defaults to a Node version Astro 7 refuses to run on
-          # ("Node.js v20 is not supported, please upgrade to >=22.12.0").
           node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # The slow part of a build is turning the photos into the AVIF sizes the
+      # pages use: 131 files, over three minutes. Astro keeps what it made in
+      # node_modules/.astro and reuses it when the same photo is asked for at
+      # the same size, so that folder is kept between builds. The key changes
+      # when a photo, the lockfile or the Astro config changes; the build then
+      # starts from the newest older cache and only makes what is new. A menu
+      # or text change reuses the cache whole.
+      - name: Reuse the processed photos
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-images-${{ hashFiles('src/assets/**', 'package-lock.json', 'astro.config.mjs') }}
+          restore-keys: astro-images-
+
+      # Builds, then checks the HTML and writes the sitemap (postbuild).
+      - name: Build
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build
