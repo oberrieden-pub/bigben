@@ -195,12 +195,16 @@ Merge first: the Worker loads `Editor.html` and starts `menu.yml` from main.
     A yellow box saying to update the Wrangler configuration can be closed:
     it is for deploying from the command line, which this setup does not.
 12. The Worker's **Domains** tab (between *Issues* and *Access*):
-    - Add a **Custom domain** → `edit.oberrieden.pub` → confirm. Cloudflare
-      makes the DNS record itself.
-    - On the `workers.dev` line → **Disable** → confirm. If a *Preview URLs*
-      line is shown, disable that too. They are second addresses for the
-      same Worker that Access does not cover. The Worker refuses them anyway
-      (no Access token), but there is no reason to leave them open.
+    - *Custom Domains and Routes* → **Add Domain** (not *Add Route*) →
+      `edit.oberrieden.pub` → confirm. It appears in the table as a custom
+      domain in the oberrieden.pub zone; Cloudflare makes the DNS record
+      itself, and the address may take a minute or two to answer.
+    - *Worker URL*: switch **off** the **Production** line
+      (`bigben-menu.<account>.workers.dev`) and the **Preview** line if it
+      is on. They are second addresses for the same Worker that Access does
+      not cover ("Anyone with this URL can visit"). The Worker refuses them
+      anyway (no Access token), but there is no reason to leave them open.
+      Switching them off is simpler than the *Enable Access* link beside them.
 13. The Worker's **Settings** tab → *Observability* → **Logs** on (it may
     already be), so the log shows who saved and when.
 
