@@ -271,6 +271,84 @@
     },
     {
       "title": {
+        "de": "Alkoholfreie Getränke",
+        "en": "Soft drinks"
+      },
+      "items": [
+        {
+          "name": {
+            "de": "Alkoholfreies",
+            "en": "Soft drinks"
+          },
+          "note": {
+            "de": "Selbstverständlich",
+            "en": "With ice and a slice (optional)"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "de": "Coca-Cola",
+                "en": "Coca-Cola"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Coca-Cola Zero",
+                "en": "Coca-Cola Zero"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Fanta",
+                "en": "Fanta"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "de": "Michel Orangensaft",
+                "en": "Michel orange juice"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "de": "Fever-Tree",
+            "en": "Fever-Tree"
+          },
+          "note": {
+            "de": "Mixer",
+            "en": "Mixers"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Mineralwasser",
+            "en": "Mineral water"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": {
         "de": "Rotwein",
         "en": "Red wine"
       },
@@ -933,84 +1011,6 @@
           "note": {
             "de": "Brandy, 2 cl",
             "en": "Brandy, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        }
-      ]
-    },
-    {
-      "title": {
-        "de": "Alkoholfreie Getränke",
-        "en": "Soft drinks"
-      },
-      "items": [
-        {
-          "name": {
-            "de": "Alkoholfreies",
-            "en": "Soft drinks"
-          },
-          "note": {
-            "de": "Selbstverständlich",
-            "en": "With ice and a slice (optional)"
-          },
-          "price": "",
-          "available": true,
-          "options": [
-            {
-              "name": {
-                "de": "Coca-Cola",
-                "en": "Coca-Cola"
-              },
-              "price": "99.99",
-              "available": true
-            },
-            {
-              "name": {
-                "de": "Coca-Cola Zero",
-                "en": "Coca-Cola Zero"
-              },
-              "price": "99.99",
-              "available": true
-            },
-            {
-              "name": {
-                "de": "Fanta",
-                "en": "Fanta"
-              },
-              "price": "99.99",
-              "available": true
-            },
-            {
-              "name": {
-                "de": "Michel Orangensaft",
-                "en": "Michel orange juice"
-              },
-              "price": "99.99",
-              "available": true
-            }
-          ]
-        },
-        {
-          "name": {
-            "de": "Fever-Tree",
-            "en": "Fever-Tree"
-          },
-          "note": {
-            "de": "Mixer",
-            "en": "Mixers"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Mineralwasser",
-            "en": "Mineral water"
-          },
-          "note": {
-            "de": "",
-            "en": ""
           },
           "price": "99.99",
           "available": true
