@@ -205,9 +205,10 @@ Merge first: the Worker loads `Editor.html` and starts `menu.yml` from main.
     already be), so the log shows who saved and when.
 
 At this point `https://edit.oberrieden.pub/api/check` asks for a sign-in
-(an emailed code until step 9, Google after) and then says the publishing key
-is missing. That is expected. If it says "Hello World!", step 10's paste
-did not deploy.
+(an emailed code until step 9, Google after) and
+then shows `"The editing page is not set up yet. Please tell Dan."`: the
+GitHub key is still missing, so that is expected. If it says "Hello World!",
+step 10's paste did not deploy.
 
 ### E. GitHub: the publishing key (the pub's GitHub account)
 
