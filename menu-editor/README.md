@@ -179,26 +179,35 @@ Merge first: the Worker loads `Editor.html` and starts `menu.yml` from main.
 10. Back to the main Cloudflare menu → **Workers & Pages** (under *Build* or
     *Compute*) → **Create application** → **Start with Hello World!** (a
     template, not a Git repository) → name it `bigben-menu` → **Deploy**.
-    Then **Edit code**: select everything in the editor, delete it, paste the
-    whole of this folder's `worker.js`, and press **Deploy**.
-11. The Worker → **Settings** → **Variables and Secrets** → **Add**:
+    Then **Edit code** (top right of the Worker's page): select everything
+    in the editor, delete it, paste the whole of this folder's `worker.js`,
+    and press **Deploy**. (On GitHub, the file's **Copy raw file** button
+    copies it.) The Worker's page has tabs: Overview, Metrics, Deployments,
+    Observability, Issues, Domains, Access, Settings.
+11. The Worker's **Settings** tab → *Variables and secrets* → **Add
+    variable**:
     - Type **Text**, name `ACCESS_TEAM`, value `bigben.cloudflareaccess.com`
       (your team domain, no https://)
-    - **Add variable**: type **Text**, name `ACCESS_AUD`, value the tag from
-      step 4
+    - **Add variable**: name `ACCESS_AUD`, value the tag from step 4. Text
+      or Secret both work; the tag is not secret.
     - **Deploy**.
-12. The Worker → **Settings** → **Domains & Routes**:
-    - **Add** → **Custom domain** → `edit.oberrieden.pub` → **Add custom
-      domain**. Cloudflare makes the DNS record itself.
+
+    A yellow box saying to update the Wrangler configuration can be closed:
+    it is for deploying from the command line, which this setup does not.
+12. The Worker's **Domains** tab (between *Issues* and *Access*):
+    - Add a **Custom domain** → `edit.oberrieden.pub` → confirm. Cloudflare
+      makes the DNS record itself.
     - On the `workers.dev` line → **Disable** → confirm. If a *Preview URLs*
       line is shown, disable that too. They are second addresses for the
       same Worker that Access does not cover. The Worker refuses them anyway
       (no Access token), but there is no reason to leave them open.
-13. Optional: the Worker → **Settings** → **Observability** → switch on
-    **Workers Logs**, so the log shows who saved and when.
+13. The Worker's **Settings** tab → *Observability* → **Logs** on (it may
+    already be), so the log shows who saved and when.
 
-At this point `https://edit.oberrieden.pub/api/check` asks for a Google
-sign-in and then says the publishing key is missing. That is expected.
+At this point `https://edit.oberrieden.pub/api/check` asks for a sign-in
+(an emailed code until step 9, Google after) and then says the publishing key
+is missing. That is expected. If it says "Hello World!", step 10's paste
+did not deploy.
 
 ### E. GitHub: the publishing key (the pub's GitHub account)
 
