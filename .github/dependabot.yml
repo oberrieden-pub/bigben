@@ -1,0 +1,22 @@
+# Dependabot version updates, for the GitHub Actions in .github/workflows only.
+# Once a month it checks whether checkout, setup-node, cache and the Pages
+# actions have newer versions, and opens one pull request with all of them,
+# so warnings like "Node.js 20 is deprecated" (December 2026) are caught
+# early. Merging the pull request is all it needs; a test deploy runs when
+# it is merged.
+#
+# The site's npm packages (Astro and friends) are left out on purpose: an
+# Astro major version can change how the site builds, so those are updated
+# by hand and checked. Security holes in them are still reported by
+# Dependabot alerts, which are switched on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: Workflows

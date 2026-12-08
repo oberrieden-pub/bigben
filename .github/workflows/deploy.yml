@@ -3,15 +3,17 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    # Nothing in these is part of the website: notes, the print files, and
-    # the editing page (the Worker reads that straight from main). Pushes
-    # that touch only these do not deploy. A push touching anything else
-    # deploys as before, and the menu editor starts this workflow itself.
+    # Nothing in these is part of the website: notes, the print files,
+    # Dependabot's settings, and the editing page (the Worker reads that
+    # straight from main). Pushes that touch only these do not deploy. A
+    # push touching anything else deploys as before, and the menu editor
+    # starts this workflow itself.
     paths-ignore:
       - "**.md"
       - "print/**"
       - "menu-editor/**"
       - ".gitignore"
+      - ".github/dependabot.yml"
   workflow_dispatch:
 
 permissions:
