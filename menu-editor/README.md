@@ -222,8 +222,11 @@ As an owner of the `oberrieden-pub` organisation:
     - Name `Big Ben Menu editor`; Resource owner `oberrieden-pub`;
       Expiration **No expiration**.
     - Repository access: **Only select repositories** → `bigben`.
-    - Permissions → Repository permissions → **Actions: Read and write**.
-      Nothing else.
+    - Permissions → **Add permissions** (Repositories tab) → **Actions**,
+      then set it to **Read and write**. GitHub adds *Metadata: Read-only*
+      by itself; leave it. Nothing else, and Organizations stays at 0.
+    - GitHub warns about **No expiration**; that is the choice here, on
+      purpose (see "The keys, and what they can do").
     - **Generate token** and copy it.
 16. If the organisation asks for approval: Organisation **Settings** →
     **Personal access tokens** → **Pending requests** → approve.
