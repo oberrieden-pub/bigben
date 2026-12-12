@@ -36,7 +36,7 @@
   .sec { margin:28px 0; border:2px solid var(--maroon); border-radius:12px; background:#fff; overflow:hidden; overflow:clip }
   .sec-body { background:#efe3cf; padding:10px 6px 12px }
   /* While you scroll through an open section, its name stays pinned under
-     the top bar (once its own header has gone off the top), with Hide. */
+     the top bar (once its own header has gone off the top), with Collapse. */
   .sec-strip { position:sticky; top:var(--barh, 48px); height:0; z-index:1 }
   .sec-strip-in { display:flex; align-items:center; gap:8px; margin:0 -6px; padding:6px 8px 6px 10px; background:var(--maroon); color:var(--gold); font:700 16px/1.2 Georgia, serif; box-shadow:0 3px 8px rgba(0,0,0,.25); visibility:hidden }
   .sec-strip.on .sec-strip-in { visibility:visible }
@@ -60,7 +60,7 @@
   .picker button[aria-pressed="true"] { border:2px solid var(--maroon); background:#f3e6d3; font-weight:600 }
   .sec-head .tools .icon-pick { padding:3px }
   /* Each section folds: shut, it is its name and a wide bar under it, "Show
-     the 6 items", with a big arrow; open, the bar says "Hide the items". The
+     the 6 items", with a big arrow; open, the bar says "Collapse section". The
      whole bar is the button, so it is hard to miss with a thumb. */
   .title-row { display:flex; gap:6px; align-items:center }
   .sec-head .fold { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:6px 12px 6px 6px; text-align:left; background:rgba(221,186,122,.14); color:var(--gold); border:1px solid rgba(221,186,122,.65); font-size:16px; font-weight:600 }
@@ -462,7 +462,7 @@
     var pick = icons ? iconPicker(sec, [titleEn, titleDe]) : null;
 
     // Folding: shut, the section is its name and a wide bar, "Show the 6
-    // items"; open, the same bar says "Hide the items".
+    // items"; open, the same bar says "Collapse section".
     var count = sec.items.length, off = sec.items.filter(function (it) { return !it.available; }).length;
     var chev = el("span", { className: "chev" });
     chev.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -477,7 +477,7 @@
     var strip = el("div", { className: "sec-strip", "aria-hidden": "true" }, [el("div", { className: "sec-strip-in" }, [
       icons ? el("span", { className: "disc" }, [drawIcon(sec.icon || autoIcon(sec.title))]) : null,
       stripName,
-      el("button", { type: "button", tabIndex: -1, text: "Hide ▴", on: { click: function () {
+      el("button", { type: "button", tabIndex: -1, text: "Collapse ▴", on: { click: function () {
         setShut(true);
         body.parentNode.scrollIntoView({ block: "start" });
       } } }),
@@ -489,10 +489,10 @@
       body.hidden = shut;
       foldText.textContent = shut
         ? (count === 0 ? "Show the section (no items yet)" : count === 1 ? "Show the 1 item" : "Show the " + count + " items")
-        : "Hide the items";
+        : "Collapse section";
       foldOff.hidden = !shut;
       fold.setAttribute("aria-expanded", shut ? "false" : "true");
-      fold.setAttribute("aria-label", foldText.textContent + " of " + name);
+      fold.setAttribute("aria-label", shut ? foldText.textContent + " of " + name : "Collapse the section " + name);
     }
     fold.addEventListener("click", function () { setShut(!isFolded(sec)); updateStrips(); });
 
