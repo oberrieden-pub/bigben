@@ -23,14 +23,27 @@
   body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; padding-bottom:96px }
   .bar { position:sticky; top:0; z-index:2; background:var(--maroon); color:var(--gold); padding:12px 16px; font:700 20px/1.2 Georgia, serif; display:flex; justify-content:space-between; align-items:baseline; gap:12px }
   .bar a { color:var(--gold); font:14px/1 system-ui, sans-serif; margin-left:14px; white-space:nowrap }
-  .wrap { max-width:640px; margin:0 auto; padding:0 12px }
+  .wrap { max-width:640px; margin:0 auto; padding:0 8px }
   #status { margin:12px 0; padding:10px 12px; border-radius:8px; background:#efe6d8; min-height:1.4em }
   #status.ok { background:#e3efe4; color:var(--green) }
   #status.bad { background:#f6e1e1; color:var(--red) }
   #status.busy { background:#f4ecd9; color:var(--tan) }
   .preview { margin:12px 0 0; padding:8px 12px; border:2px dashed var(--tan); border-radius:8px; color:var(--tan); font-size:14px }
 
-  .sec { margin:16px 0; border:1px solid var(--line); border-radius:12px; background:#fff; overflow:hidden }
+  /* Each section is a card with a maroon edge and room around it; open, its
+     items are white cards on a tan ground, so one section never runs into
+     the next. clip, not hidden: hidden would stop the strip below sticking. */
+  .sec { margin:28px 0; border:2px solid var(--maroon); border-radius:12px; background:#fff; overflow:hidden; overflow:clip }
+  .sec-body { background:#efe3cf; padding:10px 6px 12px }
+  /* While you scroll through an open section, its name stays pinned under
+     the top bar (once its own header has gone off the top), with Hide. */
+  .sec-strip { position:sticky; top:var(--barh, 48px); height:0; z-index:1 }
+  .sec-strip-in { display:flex; align-items:center; gap:8px; margin:0 -6px; padding:6px 8px 6px 10px; background:var(--maroon); color:var(--gold); font:700 16px/1.2 Georgia, serif; box-shadow:0 3px 8px rgba(0,0,0,.25); visibility:hidden }
+  .sec-strip.on .sec-strip-in { visibility:visible }
+  .sec-strip .disc { width:24px; height:24px }
+  .sec-strip .micon { width:16px; height:16px }
+  .sec-strip-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .sec-strip button { flex:none; min-height:32px; padding:2px 12px; background:transparent; color:var(--gold); border:1px solid rgba(221,186,122,.65); font:600 14px/1 system-ui, sans-serif }
   .sec-head { background:var(--maroon); padding:10px; display:grid; gap:6px }
   .sec-head input { background:var(--paper) }
   .sec-head .title-main { font:700 18px/1.2 Georgia, serif }
@@ -71,28 +84,40 @@
   input.missing { border-color:var(--red); background:#fff5f5 }
 
   ul { list-style:none; margin:0; padding:0 }
-  .item { padding:10px; border-bottom:1px solid var(--line) }
+  .item { padding:10px 8px; margin:0 0 10px; background:#fff; border:1px solid #d6c3a5; border-radius:10px; box-shadow:0 1px 2px rgba(83,28,35,.08) }
   .item.off .name-main, .item.off .price { color:#9b8d7d; text-decoration:line-through }
   .row1 { display:grid; grid-template-columns:1fr 92px; gap:6px }
   .price { text-align:right }
-  .row2 { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap }
-  .row2 .spacer { flex:1 }
-  .switch { display:inline-flex; align-items:center; gap:6px; font-size:15px; cursor:pointer; user-select:none }
+  .row2 { display:flex; align-items:center; gap:5px; margin-top:6px; flex-wrap:wrap }
+  .row2 .spacer { display:none } /* the More button takes the slack instead: one gap fewer */
+  .row2 .more { margin-left:auto; padding:6px 8px }
+  .switch { display:inline-flex; align-items:center; gap:5px; font-size:15px; cursor:pointer; user-select:none }
   .switch input { width:22px; height:22px; accent-color:var(--maroon) }
   .details { display:grid; gap:6px; margin-top:8px; padding:8px; background:var(--paper); border-radius:8px }
   .details label { font-size:13px; color:var(--tan) }
   /* The types of one item (the kinds of pie), indented under it. */
-  .types { margin:10px 0 0 4px; padding-left:10px; border-left:3px solid var(--line) }
+  .types { margin:10px 0 0; padding-left:8px; border-left:3px solid var(--line) }
+  /* Types sit indented, so their row is tighter to stay on one line. */
+  .type .row2 { gap:4px }
+  .type .switch { font-size:14px; gap:4px }
+  .type .row2 .more { padding:6px 6px }
   .type { padding:8px 0; border-bottom:1px dashed var(--line) }
   .type:last-child { border-bottom:0 }
   .type.off .type-name, .type.off .price { color:#9b8d7d; text-decoration:line-through }
-  .add-type { justify-self:start; margin-top:8px; border-style:dashed; font-size:14px }
+  .add-type { justify-self:start; margin-top:8px; font-size:15px }
 
   button { font:inherit; font-size:15px; padding:6px 10px; border-radius:8px; border:1px solid #cdbda3; background:#fff; color:var(--maroon); cursor:pointer; min-height:36px }
   button.icon { min-width:36px; padding:6px 0 }
+  /* Narrow phones (360px Androids): slimmer arrow and remove buttons, so an
+     item's row still fits one line. */
+  @media (max-width:374px) { button.icon { min-width:32px } .row2 .more, .type .row2 .more { padding:6px 6px } }
   button.warn { background:var(--red); color:#fff; border-color:var(--red) }
   button:disabled { opacity:.45; cursor:default }
-  .add { display:block; width:calc(100% - 20px); margin:10px; border-style:dashed }
+  /* Adding and More: bold, with a solid maroon edge, so they read as buttons
+     among the fields. */
+  .add { display:block; width:100%; margin:2px 0 0; padding:12px; border:2px solid var(--maroon); background:#fff; font-size:16px; font-weight:700 }
+  .add-type, button.more { border:2px solid var(--maroon); font-weight:700 }
+  .sec-head .tools button.more { border:2px solid var(--gold); font-weight:700 }
   #addSection { width:100%; margin:8px 0 16px; border-style:dashed; padding:10px }
 
   .actions { position:fixed; left:0; right:0; bottom:0; z-index:2; background:#fff; border-top:1px solid var(--line); padding:10px 12px calc(10px + env(safe-area-inset-bottom)) }
@@ -290,11 +315,11 @@
 
   // The More/Less button that opens a row's extra fields.
   function moreButton(id, details) {
-    var more = el("button", { type: "button", text: open[id] ? "Less" : "More", "aria-expanded": open[id] ? "true" : "false" });
+    var more = el("button", { type: "button", className: "more", text: open[id] ? "Less ▴" : "More ▾", "aria-expanded": open[id] ? "true" : "false" });
     details.hidden = !open[id];
     more.addEventListener("click", function () {
       open[id] = !open[id]; details.hidden = !open[id];
-      more.textContent = open[id] ? "Less" : "More"; more.setAttribute("aria-expanded", open[id] ? "true" : "false");
+      more.textContent = open[id] ? "Less ▴" : "More ▾"; more.setAttribute("aria-expanded", open[id] ? "true" : "false");
     });
     return more;
   }
@@ -444,7 +469,21 @@
     var foldText = el("span");
     var foldOff = el("span", { className: "fold-off", text: off ? " (" + off + " off the menu)" : "" });
     var fold = el("button", { type: "button", className: "fold" }, [chev, el("span", {}, [foldText, foldOff])]);
-    var body = el("div");
+    var body = el("div", { className: "sec-body" });
+    // The pinned strip: a copy of the name for sighted users scrolling
+    // through, so it is hidden from screen readers and out of the tab order
+    // (the header's own fold button does the same job for them).
+    var stripName = el("span", { className: "sec-strip-name", text: name });
+    var strip = el("div", { className: "sec-strip", "aria-hidden": "true" }, [el("div", { className: "sec-strip-in" }, [
+      icons ? el("span", { className: "disc" }, [drawIcon(sec.icon || autoIcon(sec.title))]) : null,
+      stripName,
+      el("button", { type: "button", tabIndex: -1, text: "Hide ▴", on: { click: function () {
+        setShut(true);
+        body.parentNode.scrollIntoView({ block: "start" });
+      } } }),
+    ])]);
+    titleEn.addEventListener("input", function () { stripName.textContent = label(sec.title) || "this section"; });
+    body.appendChild(strip);
     function setShut(shut) {
       folded[sec._id] = shut;
       body.hidden = shut;
@@ -455,7 +494,7 @@
       fold.setAttribute("aria-expanded", shut ? "false" : "true");
       fold.setAttribute("aria-label", foldText.textContent + " of " + name);
     }
-    fold.addEventListener("click", function () { setShut(!isFolded(sec)); });
+    fold.addEventListener("click", function () { setShut(!isFolded(sec)); updateStrips(); });
 
     // More: the German name, and moving the section straight to either end.
     var details = el("div", { className: "details" }, [
@@ -489,13 +528,34 @@
     body.appendChild(ul);
     body.appendChild(add);
     setShut(isFolded(sec));
+    head._strip = strip;
     return el("section", { className: "sec" }, [head, body]);
   }
+
+  // Shows a section's pinned strip only once its header has scrolled up
+  // under the top bar; while the header is in view, the strip would just
+  // repeat it.
+  // (A scroll listener rather than an IntersectionObserver: a dozen headers
+  // are cheap to measure, and it behaves the same in every browser.)
+  var barH = 48;
+  function watchStrips() {
+    barH = document.querySelector(".bar").offsetHeight;
+    document.documentElement.style.setProperty("--barh", barH + "px");
+    updateStrips();
+  }
+  function updateStrips() {
+    document.querySelectorAll(".sec-head").forEach(function (h) {
+      if (h._strip) h._strip.classList.toggle("on", h.getBoundingClientRect().bottom < barH);
+    });
+  }
+  window.addEventListener("scroll", updateStrips, { passive: true });
+  window.addEventListener("resize", watchStrips);
 
   function draw() {
     var main = $("sections");
     main.textContent = "";
     menu.sections.forEach(function (s, i) { main.appendChild(drawSection(s, i)); });
+    watchStrips();
     $("addSection").hidden = false;
     // Go to a section: opens it and brings it to the top of the screen.
     var jump = $("jump");
