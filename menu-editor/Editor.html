@@ -46,10 +46,17 @@
   .picker button .micon { width:26px; height:26px }
   .picker button[aria-pressed="true"] { border:2px solid var(--maroon); background:#f3e6d3; font-weight:600 }
   .sec-head .tools .icon-pick { padding:3px }
-  /* Each section folds: shut, it is its name and a count; ▸ opens it. */
+  /* Each section folds: shut, it is its name and a wide bar under it, "Show
+     the 6 items", with a big arrow; open, the bar says "Hide the items". The
+     whole bar is the button, so it is hard to miss with a thumb. */
   .title-row { display:flex; gap:6px; align-items:center }
-  .sec-head .fold { flex:none; background:transparent; color:var(--gold); border-color:rgba(221,186,122,.5) }
-  .summary { color:var(--gold); font-size:14px; padding-left:42px }
+  .sec-head .fold { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:6px 12px 6px 6px; text-align:left; background:rgba(221,186,122,.14); color:var(--gold); border:1px solid rgba(221,186,122,.65); font-size:16px; font-weight:600 }
+  .sec-head .fold:hover { background:rgba(221,186,122,.2) }
+  .sec-head .fold:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+  .fold .chev { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--gold); color:var(--maroon) }
+  .fold .chev svg { width:20px; height:20px; transition:transform .15s }
+  .fold[aria-expanded="true"] .chev svg { transform:rotate(180deg) }
+  .fold .fold-off { font-weight:400; opacity:.85 }
   .move-ends { display:flex; gap:6px; flex-wrap:wrap }
   .sec { scroll-margin-top:56px }
   /* Go to a section: every section at the top, as on the menu itself. */
@@ -429,17 +436,24 @@
     // Without the icon list (it did not load) the icons are left as they are.
     var pick = icons ? iconPicker(sec, [titleEn, titleDe]) : null;
 
-    // Folding: shut, the section is its name and a count of its items.
+    // Folding: shut, the section is its name and a wide bar, "Show the 6
+    // items"; open, the same bar says "Hide the items".
     var count = sec.items.length, off = sec.items.filter(function (it) { return !it.available; }).length;
-    var summary = el("div", { className: "summary", text: count + (count === 1 ? " item" : " items") + (off ? ", " + off + " off the menu" : "") });
-    var fold = el("button", { type: "button", className: "icon fold" });
+    var chev = el("span", { className: "chev" });
+    chev.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    var foldText = el("span");
+    var foldOff = el("span", { className: "fold-off", text: off ? " (" + off + " off the menu)" : "" });
+    var fold = el("button", { type: "button", className: "fold" }, [chev, el("span", {}, [foldText, foldOff])]);
     var body = el("div");
     function setShut(shut) {
       folded[sec._id] = shut;
-      body.hidden = shut; summary.hidden = !shut;
-      fold.textContent = shut ? "▸" : "▾";
+      body.hidden = shut;
+      foldText.textContent = shut
+        ? (count === 0 ? "Show the section (no items yet)" : count === 1 ? "Show the 1 item" : "Show the " + count + " items")
+        : "Hide the items";
+      foldOff.hidden = !shut;
       fold.setAttribute("aria-expanded", shut ? "false" : "true");
-      fold.setAttribute("aria-label", (shut ? "Show" : "Hide") + " the items of " + name);
+      fold.setAttribute("aria-label", foldText.textContent + " of " + name);
     }
     fold.addEventListener("click", function () { setShut(!isFolded(sec)); });
 
@@ -452,8 +466,8 @@
       ]),
     ]);
     var head = el("div", { className: "sec-head" }, [
-      el("div", { className: "title-row" }, [fold, titleEn]),
-      summary,
+      el("div", { className: "title-row" }, [titleEn]),
+      fold,
       el("div", { className: "tools" }, [
         pick && pick.button,
         moreButton(sec._id, details),
