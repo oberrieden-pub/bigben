@@ -849,6 +849,14 @@
             },
             {
               "name": {
+                "en": "Bushmills 10 Single Malt",
+                "de": "Bushmills 10 Single Malt"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
                 "de": "Bushmills Black Bush",
                 "en": "Bushmills Black Bush"
               },
@@ -957,6 +965,14 @@
               "name": {
                 "de": "Jack Daniel's Old No. 7",
                 "en": "Jack Daniel's Old No. 7"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Jack Daniel's Tennessee Apple",
+                "de": "Jack Daniel's Tennessee Apple"
               },
               "price": "99.99",
               "available": true
