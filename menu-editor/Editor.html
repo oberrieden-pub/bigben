@@ -96,7 +96,12 @@
   .details { display:grid; gap:6px; margin-top:8px; padding:8px; background:var(--paper); border-radius:8px }
   .details label { font-size:13px; color:var(--tan) }
   /* The types of one item (the kinds of pie), indented under it. */
-  .types { margin:10px 0 0; padding-left:8px; border-left:3px solid var(--line) }
+  /* An item's types sit on a lighter ground with a tan edge, and their
+     arrows are light tan; the item's own arrows are solid maroon. So it is
+     plain which arrows move the item and which move one of its types. */
+  .types { margin:10px 0 0; padding:2px 0 2px 8px; border-left:3px solid var(--tan); background:#faf5ec; border-radius:0 8px 8px 0 }
+  .item > .row2 .mv:not(:disabled) { background:var(--maroon); color:#fff; border-color:var(--maroon) }
+  .type .row2 .mv { background:#f3e6d3; color:#6e4a29; border-color:#d6c3a5; font-size:13px }
   /* Types sit indented, so their row is tighter to stay on one line. */
   .type .row2 { gap:4px }
   .type .switch { font-size:14px; gap:4px }
@@ -330,8 +335,8 @@
   }
   function moveButtons(list, i, name) {
     return [
-      el("button", { type: "button", className: "icon", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(list, i, -1); } } }),
-      el("button", { type: "button", className: "icon", text: "▼", "aria-label": "Move " + name + " down", disabled: i === list.length - 1, on: { click: function () { move(list, i, 1); } } }),
+      el("button", { type: "button", className: "icon mv", text: "▲", "aria-label": "Move " + name + " up", disabled: i === 0, on: { click: function () { move(list, i, -1); } } }),
+      el("button", { type: "button", className: "icon mv", text: "▼", "aria-label": "Move " + name + " down", disabled: i === list.length - 1, on: { click: function () { move(list, i, 1); } } }),
     ];
   }
 
