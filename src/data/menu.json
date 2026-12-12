@@ -1201,51 +1201,49 @@
       "items": [
         {
           "name": {
-            "de": "Aperol",
-            "en": "Aperol"
-          },
-          "note": {
-            "de": "4 cl",
-            "en": "4 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Campari",
-            "en": "Campari"
-          },
-          "note": {
-            "de": "4 cl",
-            "en": "4 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Martini Bianco",
-            "de": "Martini Bianco"
+            "en": "Aperitifs",
+            "de": "Aperitifs"
           },
           "note": {
             "en": "4 cl",
             "de": "4 cl"
           },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Martini Rosso",
-            "de": "Martini Rosso"
-          },
-          "note": {
-            "en": "4 cl",
-            "de": "4 cl"
-          },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Aperol",
+                "de": "Aperol"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Campari",
+                "de": "Campari"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Martini Bianco",
+                "de": "Martini Bianco"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Martini Rosso",
+                "de": "Martini Rosso"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
@@ -1261,195 +1259,215 @@
         },
         {
           "name": {
-            "en": "Ramazzotti",
-            "de": "Ramazzotti"
-          },
-          "note": {
-            "en": "Amaro, 2 cl",
-            "de": "Amaro, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Amarula Cream",
-            "de": "Amarula Cream"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Baileys",
-            "en": "Baileys"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Bols Apricot Brandy",
-            "de": "Bols Apricot Brandy"
+            "en": "Herbal and spiced liqueurs",
+            "de": "Kräuter- und Gewürzliköre"
           },
           "note": {
             "en": "2 cl",
             "de": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Jägermeister",
+                "de": "Jägermeister"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Ramazzotti Amaro",
+                "de": "Ramazzotti Amaro"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Galliano Vanilla",
+                "de": "Galliano Vanilla"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Fireball",
+                "de": "Fireball"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
-            "en": "Bols Blue Curaçao",
-            "de": "Bols Blue Curaçao"
+            "en": "Cream liqueurs",
+            "de": "Rahmliköre"
           },
           "note": {
             "en": "2 cl",
             "de": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Baileys",
+                "de": "Baileys"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Amarula Cream",
+                "de": "Amarula Cream"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
-            "en": "Chambord",
-            "de": "Chambord"
+            "en": "Fruit liqueurs",
+            "de": "Fruchtliköre"
           },
           "note": {
             "en": "2 cl",
             "de": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Cointreau",
+                "de": "Cointreau"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Bols Blue Curaçao",
+                "de": "Bols Blue Curaçao"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Bols Apricot Brandy",
+                "de": "Bols Apricot Brandy"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Chambord",
+                "de": "Chambord"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
-            "de": "Cointreau",
-            "en": "Cointreau"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Disaronno",
-            "en": "Disaronno"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Fireball",
-            "de": "Fireball"
-          },
-          "note": {
-            "en": "Cinnamon whisky liqueur, 2 cl",
-            "de": "Zimtlikör mit Whisky, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Frangelico",
-            "en": "Frangelico"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Galliano Vanilla",
-            "de": "Galliano Vanilla"
-          },
-          "note": {
-            "de": "2 cl",
-            "en": "2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Jägermeister",
-            "de": "Jägermeister"
+            "en": "Nut and coffee liqueurs",
+            "de": "Nuss- und Kaffeeliköre"
           },
           "note": {
             "en": "2 cl",
             "de": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Disaronno",
+                "de": "Disaronno"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Frangelico",
+                "de": "Frangelico"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Kahlúa",
+                "de": "Kahlúa"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
-            "de": "Kahlúa",
-            "en": "Kahlúa"
+            "en": "Brandy and cognac",
+            "de": "Brandy und Cognac"
           },
           "note": {
-            "de": "2 cl",
-            "en": "2 cl"
+            "en": "2 cl",
+            "de": "2 cl"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Vecchia Romagna Etichetta Nera",
+                "de": "Vecchia Romagna Etichetta Nera"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Martell Cordon Bleu",
+                "de": "Martell Cordon Bleu"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
-            "en": "Vecchia Romagna Etichetta Nera",
-            "de": "Vecchia Romagna Etichetta Nera"
-          },
-          "note": {
-            "de": "Brandy, 2 cl",
-            "en": "Brandy, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Martell Cordon Bleu",
-            "de": "Martell Cordon Bleu"
-          },
-          "note": {
-            "en": "Cognac, 2 cl",
-            "de": "Cognac, 2 cl"
-          },
-          "price": "99.99",
-          "available": true
-        },
-        {
-          "name": {
-            "en": "Vieira de Sousa 10 Year Old Tawny Port",
-            "de": "Vieira de Sousa 10 Jahre Tawny Port"
+            "en": "Port",
+            "de": "Portwein"
           },
           "note": {
             "en": "",
             "de": ""
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Vieira de Sousa 10 Year Old Tawny",
+                "de": "Vieira de Sousa 10 Jahre Tawny"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         }
       ]
     },
