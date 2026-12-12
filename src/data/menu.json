@@ -266,6 +266,18 @@
           },
           "price": "99.99",
           "available": true
+        },
+        {
+          "name": {
+            "en": "Bierwerk Züri Abrakadabra",
+            "de": "Bierwerk Züri Abrakadabra"
+          },
+          "note": {
+            "en": "Lager, can",
+            "de": "Lager, Dose"
+          },
+          "price": "99.99",
+          "available": true
         }
       ]
     },
@@ -313,8 +325,86 @@
             },
             {
               "name": {
-                "de": "Michel Orangensaft",
-                "en": "Michel orange juice"
+                "en": "Sprite",
+                "de": "Sprite"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Fuse Tea",
+                "de": "Fuse Tea"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Bundaberg Ginger Beer",
+                "de": "Bundaberg Ginger Beer"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Kinley Ginger Beer",
+                "de": "Kinley Ginger Beer"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Red Bull Sugarfree",
+                "de": "Red Bull Sugarfree"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "en": "Juices",
+            "de": "Säfte"
+          },
+          "note": {
+            "en": "",
+            "de": ""
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Michel Orange Premium",
+                "de": "Michel Orange Premium"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Michel Cranberry",
+                "de": "Michel Cranberry"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Ramseier Süessmost",
+                "de": "Ramseier Süessmost"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Ramseier Schorle",
+                "de": "Ramseier Schorle"
               },
               "price": "99.99",
               "available": true
@@ -330,8 +420,50 @@
             "de": "Mixer",
             "en": "Mixers"
           },
-          "price": "99.99",
-          "available": true
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Premium Indian Tonic Water",
+                "de": "Premium Indian Tonic Water"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Mediterranean Tonic Water",
+                "de": "Mediterranean Tonic Water"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Premium Ginger Ale",
+                "de": "Premium Ginger Ale"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Ginger Beer",
+                "de": "Ginger Beer"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Bitter Lemon",
+                "de": "Bitter Lemon"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
         },
         {
           "name": {
@@ -599,12 +731,12 @@
       "items": [
         {
           "name": {
-            "de": "Prosecco",
-            "en": "Prosecco"
+            "en": "Prosecco Superiore, Canella",
+            "de": "Prosecco Superiore, Canella"
           },
           "note": {
-            "de": "Valdobbiadene, Piccolo",
-            "en": "Valdobbiadene, piccolo"
+            "en": "Valdobbiadene DOCG, extra dry, piccolo",
+            "de": "Valdobbiadene DOCG, extra dry, Piccolo"
           },
           "price": "99.99",
           "available": true
@@ -805,6 +937,28 @@
               "name": {
                 "en": "Diplomático Reserva Exclusiva",
                 "de": "Diplomático Reserva Exclusiva"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
+            "en": "Tequila",
+            "de": "Tequila"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Sierra",
+                "de": "Sierra"
               },
               "price": "99.99",
               "available": true
@@ -1191,6 +1345,18 @@
         },
         {
           "name": {
+            "en": "Fireball",
+            "de": "Fireball"
+          },
+          "note": {
+            "en": "Cinnamon whisky liqueur, 2 cl",
+            "de": "Zimtlikör mit Whisky, 2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Frangelico",
             "en": "Frangelico"
           },
@@ -1209,6 +1375,18 @@
           "note": {
             "de": "2 cl",
             "en": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Jägermeister",
+            "de": "Jägermeister"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
           },
           "price": "99.99",
           "available": true
