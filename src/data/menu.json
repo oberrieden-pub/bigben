@@ -147,6 +147,18 @@
         },
         {
           "name": {
+            "de": "Adler Bräu",
+            "en": "Adler Bräu"
+          },
+          "note": {
+            "de": "",
+            "en": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
             "de": "Cider",
             "en": "Cider"
           },
