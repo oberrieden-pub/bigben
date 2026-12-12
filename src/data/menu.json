@@ -316,7 +316,7 @@
                 "de": "Coca-Cola",
                 "en": "Coca-Cola"
               },
-              "price": "99.99",
+              "price": "5.00",
               "available": true
             },
             {
@@ -324,7 +324,7 @@
                 "de": "Coca-Cola Zero",
                 "en": "Coca-Cola Zero"
               },
-              "price": "99.99",
+              "price": "5.00",
               "available": true
             },
             {
@@ -332,7 +332,7 @@
                 "de": "Fanta",
                 "en": "Fanta"
               },
-              "price": "99.99",
+              "price": "5.00",
               "available": true
             },
             {
@@ -340,7 +340,7 @@
                 "de": "Sprite",
                 "en": "Sprite"
               },
-              "price": "99.99",
+              "price": "5.00",
               "available": true
             },
             {
