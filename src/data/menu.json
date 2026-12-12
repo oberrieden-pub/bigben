@@ -644,6 +644,70 @@
               },
               "price": "99.99",
               "available": true
+            },
+            {
+              "name": {
+                "en": "Tanqueray London Dry",
+                "de": "Tanqueray London Dry"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Tanqueray Flor de Sevilla",
+                "de": "Tanqueray Flor de Sevilla"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Tanqueray Rangpur Lime",
+                "de": "Tanqueray Rangpur Lime"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Tanqueray Blackcurrant Royale",
+                "de": "Tanqueray Blackcurrant Royale"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Sipsmith London Dry",
+                "de": "Sipsmith London Dry"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "The Botanist",
+                "de": "The Botanist"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Drumshanbo Gunpowder Irish Gin",
+                "de": "Drumshanbo Gunpowder Irish Gin"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Seefelder Gin Nº 8",
+                "de": "Seefelder Gin Nº 8"
+              },
+              "price": "99.99",
+              "available": true
             }
           ]
         },
@@ -674,6 +738,14 @@
               },
               "price": "99.99",
               "available": true
+            },
+            {
+              "name": {
+                "en": "Stoli Vanil",
+                "de": "Stoli Vanil"
+              },
+              "price": "99.99",
+              "available": true
             }
           ]
         },
@@ -691,16 +763,48 @@
           "options": [
             {
               "name": {
-                "de": "Captain Morgan",
-                "en": "Captain Morgan"
+                "en": "Captain Morgan White Rum",
+                "de": "Captain Morgan White Rum"
               },
               "price": "99.99",
               "available": true
             },
             {
               "name": {
-                "de": "Diplomático",
-                "en": "Diplomático"
+                "en": "Captain Morgan Spiced Gold",
+                "de": "Captain Morgan Spiced Gold"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Havana Club Añejo 3 Años",
+                "de": "Havana Club Añejo 3 Años"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Bacardí Razz",
+                "de": "Bacardí Razz"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Kraken Black Spiced",
+                "de": "Kraken Black Spiced"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Diplomático Reserva Exclusiva",
+                "de": "Diplomático Reserva Exclusiva"
               },
               "price": "99.99",
               "available": true
@@ -753,24 +857,24 @@
             },
             {
               "name": {
-                "de": "Kilbeggan",
-                "en": "Kilbeggan"
+                "en": "Kilbeggan Traditional",
+                "de": "Kilbeggan Traditional"
               },
               "price": "99.99",
               "available": true
             },
             {
               "name": {
-                "de": "Teeling",
-                "en": "Teeling"
+                "en": "Teeling Single Malt",
+                "de": "Teeling Single Malt"
               },
               "price": "99.99",
               "available": true
             },
             {
               "name": {
-                "de": "Glendalough",
-                "en": "Glendalough"
+                "en": "Glendalough Pot Still",
+                "de": "Glendalough Pot Still"
               },
               "price": "99.99",
               "available": true
@@ -817,6 +921,28 @@
         },
         {
           "name": {
+            "en": "Single malt Scotch",
+            "de": "Single Malt Scotch"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
+          },
+          "price": "",
+          "available": true,
+          "options": [
+            {
+              "name": {
+                "en": "Laphroaig 10",
+                "de": "Laphroaig 10"
+              },
+              "price": "99.99",
+              "available": true
+            }
+          ]
+        },
+        {
+          "name": {
             "de": "Amerikanischer Whiskey",
             "en": "American whiskey"
           },
@@ -845,8 +971,8 @@
             },
             {
               "name": {
-                "de": "Woodford Reserve",
-                "en": "Woodford Reserve"
+                "en": "Woodford Reserve Distiller's Select",
+                "de": "Woodford Reserve Distiller's Select"
               },
               "price": "99.99",
               "available": true
@@ -867,8 +993,16 @@
           "options": [
             {
               "name": {
-                "de": "Hibiki",
-                "en": "Hibiki"
+                "en": "Hibiki Japanese Harmony",
+                "de": "Hibiki Japanese Harmony"
+              },
+              "price": "99.99",
+              "available": true
+            },
+            {
+              "name": {
+                "en": "Nikka From the Barrel",
+                "de": "Nikka From the Barrel"
               },
               "price": "99.99",
               "available": true
@@ -909,20 +1043,56 @@
         },
         {
           "name": {
-            "de": "Martini",
-            "en": "Martini"
+            "en": "Martini Bianco",
+            "de": "Martini Bianco"
           },
           "note": {
-            "de": "4 cl",
-            "en": "4 cl"
+            "en": "4 cl",
+            "de": "4 cl"
           },
           "price": "99.99",
           "available": true
         },
         {
           "name": {
-            "de": "Amarula",
-            "en": "Amarula"
+            "en": "Martini Rosso",
+            "de": "Martini Rosso"
+          },
+          "note": {
+            "en": "4 cl",
+            "de": "4 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Pimm's No. 1",
+            "de": "Pimm's No. 1"
+          },
+          "note": {
+            "en": "",
+            "de": ""
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Ramazzotti",
+            "de": "Ramazzotti"
+          },
+          "note": {
+            "en": "Amaro, 2 cl",
+            "de": "Amaro, 2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Amarula Cream",
+            "de": "Amarula Cream"
           },
           "note": {
             "de": "2 cl",
@@ -939,6 +1109,42 @@
           "note": {
             "de": "2 cl",
             "en": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Bols Apricot Brandy",
+            "de": "Bols Apricot Brandy"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Bols Blue Curaçao",
+            "de": "Bols Blue Curaçao"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Chambord",
+            "de": "Chambord"
+          },
+          "note": {
+            "en": "2 cl",
+            "de": "2 cl"
           },
           "price": "99.99",
           "available": true
@@ -981,8 +1187,8 @@
         },
         {
           "name": {
-            "de": "Galliano",
-            "en": "Galliano"
+            "en": "Galliano Vanilla",
+            "de": "Galliano Vanilla"
           },
           "note": {
             "de": "2 cl",
@@ -1005,12 +1211,36 @@
         },
         {
           "name": {
-            "de": "Vecchia Romagna",
-            "en": "Vecchia Romagna"
+            "en": "Vecchia Romagna Etichetta Nera",
+            "de": "Vecchia Romagna Etichetta Nera"
           },
           "note": {
             "de": "Brandy, 2 cl",
             "en": "Brandy, 2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Martell Cordon Bleu",
+            "de": "Martell Cordon Bleu"
+          },
+          "note": {
+            "en": "Cognac, 2 cl",
+            "de": "Cognac, 2 cl"
+          },
+          "price": "99.99",
+          "available": true
+        },
+        {
+          "name": {
+            "en": "Vieira de Sousa 10 Year Old Tawny Port",
+            "de": "Vieira de Sousa 10 Jahre Tawny Port"
+          },
+          "note": {
+            "en": "",
+            "de": ""
           },
           "price": "99.99",
           "available": true
