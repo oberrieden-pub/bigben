@@ -10,6 +10,8 @@ import Carousel from "../components/Carousel.astro";
 import { pub } from "../data/pub";
 
 import HeroPhotos from "../components/HeroPhotos.astro";
+import Clock from "../components/Clock.astro";
+import BreakNote from "../components/BreakNote.astro";
 import barTaps from "../assets/photos/bar-taps.jpg";
 import barWide from "../assets/photos/bar-wide.jpg";
 import dartsBoard from "../assets/photos/darts-board.jpg";
@@ -41,6 +43,7 @@ const alt = { en: "", de: "de" };
   alt={alt}
 >
   <header class="hero">
+    <Clock />
     <HeroPhotos lang="de" />
     <div class="inner">
       <p class="eyebrow">Oberrieden Dorf</p>
@@ -91,6 +94,7 @@ const alt = { en: "", de: "de" };
     <div class="inner">
       <h2>Öffnungszeiten</h2>
       <p class="kicker">Reguläre Woche</p>
+      <BreakNote lang="de" />
       <div class="cols">
         <div><Hours lang="de" /></div>
         <div>

@@ -1,9 +1,14 @@
 ---
 /* Open/closed line. Computed in the browser from Europe/Zurich, so it is right
-   for a visitor in any timezone. The hours come from the same data the table
-   uses, passed into the script below, so the two cannot drift apart.
-   If the script does not run, the static fallback stays and nothing breaks. */
-import { hours, dayNames, type Lang } from "../data/pub";
+   for a visitor in any timezone. Whether the pub is open on a day comes from
+   the shared clock (Clock.astro), which applies the weekly hours and any
+   break, so this line, the hero photograph and the hours table agree.
+   If the script does not run, the static fallback stays and nothing breaks.
+
+   During a break's notice period a second line under it gives the dates;
+   during the break itself the line says when the pub is back. Both stop by
+   themselves on the reopening day. */
+import { dayNames, liveBreaks, breakCopy, type Lang } from "../data/pub";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -30,60 +35,53 @@ const copy = {
 }[lang];
 
 const days = dayNames[lang];
+
+/* Keyed by the break's last day, which is how the clock names it. */
+const brkText: Record<string, { soon: string; closed: string }> = {};
+for (const b of liveBreaks()) {
+  const c = breakCopy(b, lang);
+  brkText[b.lastDay] = { soon: c.soon, closed: c.closed };
+}
 ---
 
 <p class="status" id="status">
   <span class="s-txt">{copy.fallback}</span>
 </p>
+<p class="status-note" id="status-note" hidden></p>
 
-<script is:inline define:vars={{ hours, days, copy }}>
+<script is:inline define:vars={{ days, copy, brkText }}>
   (function () {
     function fmt(mins) {
       var h = Math.floor(mins / 60), m = mins % 60;
       return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
     }
-    function nowZurich() {
-      try {
-        var parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Europe/Zurich", weekday: "short",
-          hour: "2-digit", minute: "2-digit", hour12: false,
-        }).formatToParts(new Date());
-        var o = {};
-        for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
-        var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-        var d = map[o.weekday];
-        if (d === undefined) return null;
-        var h = parseInt(o.hour, 10) % 24, m = parseInt(o.minute, 10);
-        if (isNaN(h) || isNaN(m)) return null;
-        return { d: d, t: h * 60 + m };
-      } catch (e) { return null; }
-    }
 
     var el = document.getElementById("status");
-    var now = nowZurich();
-    if (!el || !now) return;
+    var c = window.bbClock && window.bbClock();
+    if (!el || !c) return;
 
-    var today = hours[now.d], text, isOpen = false;
-    if (today && now.t >= today[0] && now.t < today[1]) {
+    var today = c.day(0), slot = today.slot, text, isOpen = false;
+    var bt = today.brk ? brkText[today.brk.id] : null;
+
+    if (slot && c.t >= slot[0] && c.t < slot[1]) {
       isOpen = true;
-      text = copy.open + fmt(today[1]) + copy.suffix;
+      text = copy.open + fmt(slot[1]) + copy.suffix;
     } else {
+      /* Up to sixty days ahead, which covers any break. */
       var next = null;
-      for (var i = 0; i < 8; i++) {
-        var idx = (now.d + i) % 7, slot = hours[idx];
-        if (!slot) continue;
-        if (i === 0) {
-          if (now.t < slot[0]) { next = { idx: idx, open: slot[0], when: "today" }; break; }
-          continue;
-        }
-        next = { idx: idx, open: slot[0], when: i === 1 ? "tomorrow" : "later" };
+      for (var i = 0; i < 60; i++) {
+        var day = c.day(i);
+        if (!day.slot) continue;
+        if (i === 0 && c.t >= day.slot[0]) continue;
+        next = { i: i, day: day };
         break;
       }
       if (!next) return;
-      var at = fmt(next.open);
-      if (next.when === "today") text = copy.today + at + copy.suffix;
-      else if (next.when === "tomorrow") text = copy.tomorrow + at + copy.suffix;
-      else text = copy.later + days[next.idx] + copy.at + at + copy.suffix;
+      var at = fmt(next.day.slot[0]);
+      if (bt && next.day.k >= today.brk.reopen) text = bt.closed;
+      else if (next.i === 0) text = copy.today + at + copy.suffix;
+      else if (next.i === 1) text = copy.tomorrow + at + copy.suffix;
+      else text = copy.later + days[next.day.d] + copy.at + at + copy.suffix;
     }
 
     el.className = "status" + (isOpen ? " is-open" : "");
@@ -95,5 +93,13 @@ const days = dayNames[lang];
     span.textContent = text;
     el.appendChild(dot);
     el.appendChild(span);
+
+    /* The dates, while the break is coming up. Not once the status line
+       itself is saying the pub is closed for it. */
+    var note = document.getElementById("status-note");
+    if (note && bt && today.phase === "before" && text !== bt.closed) {
+      note.textContent = bt.soon;
+      note.hidden = false;
+    }
   })();
 </script>

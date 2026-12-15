@@ -1,0 +1,56 @@
+---
+/* The pub's clock, shared by the hero photograph, the status line and the
+   break note, so all three agree on whether the pub is open on a given day.
+
+   window.bbClock() returns the time in Zurich now (`t`, minutes from
+   midnight) and `day(i)`, the day i days from today: its date, its hours
+   after any break is applied, and the break it belongs to, if any, with
+   the phase ("before" while the notice shows, "during" while shut).
+
+   For checking how a date will look: ?at=2026-12-24T18:00 pretends it is
+   that time in Zurich. Include this before the components that use it. */
+import { hours, liveBreaks } from "../data/pub";
+
+const brks = liveBreaks().map((b) => ({
+  id: b.lastDay,
+  notice: b.notice,
+  lastDay: b.lastDay,
+  reopen: b.reopen,
+}));
+---
+
+<script is:inline define:vars={{ hours, brks }}>
+  window.bbClock = function () {
+    var p = {};
+    var at = /[?&]at=(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(location.search);
+    if (at) {
+      p = { year: at[1], month: at[2], day: at[3], hour: at[4], minute: at[5] };
+    } else {
+      try {
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hour12: false,
+        }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      } catch (e) { return null; }
+    }
+    var base = Date.UTC(+p.year, +p.month - 1, +p.day);
+    var t = (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10);
+    if (isNaN(base) || isNaN(t)) return null;
+    return {
+      t: t,
+      day: function (i) {
+        var dt = new Date(base + i * 864e5);
+        var k = dt.toISOString().slice(0, 10), d = dt.getUTCDay();
+        var slot = hours[d], brk = null, phase = null;
+        for (var j = 0; j < brks.length; j++) {
+          var b = brks[j];
+          if (k > b.lastDay && k < b.reopen) { slot = null; brk = b; phase = "during"; break; }
+          if (k >= b.notice && k <= b.lastDay) {
+            brk = b; phase = "before"; break;
+          }
+        }
+        return { k: k, d: d, slot: slot, brk: brk, phase: phase };
+      },
+    };
+  };
+</script>

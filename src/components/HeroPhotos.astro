@@ -115,9 +115,12 @@ const slots = [
       if (forced && SLOTS.indexOf(forced[1]) >= 0) return forced[1];
 
       var now = new Date(), z = zurich(now), s = sun(now);
-      /* The same test as the status line, on the same hours. */
-      var today = hours[z.d];
-      var open = !!today && z.t >= today[0] && z.t < today[1];
+      /* The same test as the status line, on the same clock, so a break
+         shows the closed photograph. The weekly hours are the fallback. */
+      var c = window.bbClock && window.bbClock();
+      var today = c ? c.day(0).slot : hours[z.d];
+      var t = c ? c.t : z.t;
+      var open = !!today && t >= today[0] && t < today[1];
 
       if (!open) return z.t >= s.rise && z.t < s.set ? "day-closed" : "night-closed";
       /* While the Sunday session normally plays: the session, whatever

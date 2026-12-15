@@ -186,6 +186,8 @@ html[data-hero="sunday-open"] .hero-bg[data-slot="sunday-open"]{display:block}
 .status .dot{width:8px;height:8px;border-radius:50%;background:var(--cream-muted)}
 .status.is-open .dot{background:#5FBF7F}
 .status.is-open .s-txt{color:#8FD6A6}
+/* The dates of a coming break, under the status line (StatusPill.astro). */
+.status-note{margin:10px 0 0;font-family:"Geist",system-ui,Arial,sans-serif;font-size:14px;color:var(--cream)}
 
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
 .btn{
