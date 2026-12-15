@@ -209,9 +209,10 @@ html[data-hero="sunday-open"] .hero-bg[data-slot="sunday-open"]{display:block}
 .door-note .dn-dates{font-size:27px;font-weight:700;margin-top:8px;white-space:nowrap}
 .door-note .dn-back{font-size:17px;margin-top:12px}
 .door-note .dn-sign{font-size:18px;margin-top:8px;color:#b0261c}
-/* The same note taped onto the top of the hours table, tilted the other way,
-   overlapping its edge so it reads as stuck on; the times stay readable. */
-.door-note.on-hours{position:relative;z-index:1;margin:0 auto -8px;transform:rotate(2deg)}
+/* The same note taped over the times in the hours table, tilted the other
+   way, the way a shop tapes its break over its printed opening hours. */
+.hours-wrap{position:relative}
+.door-note.on-hours{position:absolute;z-index:1;top:50%;right:6px;margin:0;transform:translateY(-50%) rotate(2deg)}
 
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
 .btn{
