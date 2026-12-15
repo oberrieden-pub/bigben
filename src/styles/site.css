@@ -190,7 +190,7 @@ html[data-hero="sunday-open"] .hero-bg[data-slot="sunday-open"]{display:block}
    the door (DoorNote.astro). The handwriting is the device's own; nothing is
    downloaded. [hidden] must be restated because display:block outranks it. */
 .door-note{
-  position:relative;width:fit-content;max-width:min(300px,86vw);margin:28px auto 0;padding:22px 28px 18px;
+  position:relative;width:fit-content;max-width:min(300px,calc(100vw - 84px));margin:28px auto 0;padding:22px 28px 18px;
   background-color:#fdfcf6;
   background-image:linear-gradient(rgba(96,128,190,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(96,128,190,.2) 1px,transparent 1px);
   background-size:16px 16px;background-position:-1px -1px;
@@ -198,12 +198,12 @@ html[data-hero="sunday-open"] .hero-bg[data-slot="sunday-open"]{display:block}
   transform:rotate(-2.5deg);box-shadow:0 12px 24px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.3);
 }
 .door-note[hidden]{display:none}
-.door-note::before,.door-note::after{
-  content:"";position:absolute;top:-8px;width:64px;height:22px;
-  background:rgba(240,234,214,.72);box-shadow:0 1px 3px rgba(0,0,0,.25);
-}
-.door-note::before{left:-18px;transform:rotate(-36deg)}
-.door-note::after{right:-18px;transform:rotate(36deg)}
+/* A piece of tape on each corner, so it is stuck on properly. */
+.door-note .tape{position:absolute;width:54px;height:20px;background:rgba(240,234,214,.72);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.door-note .tl{top:-5px;left:-17px;transform:rotate(-36deg)}
+.door-note .tr{top:-5px;right:-17px;transform:rotate(36deg)}
+.door-note .bl{bottom:-5px;left:-17px;transform:rotate(36deg)}
+.door-note .br{bottom:-5px;right:-17px;transform:rotate(-36deg)}
 .door-note p{margin:0}
 .door-note .dn-title{font-size:30px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .door-note .dn-dates{font-size:27px;font-weight:700;margin-top:8px;white-space:nowrap}

@@ -25,6 +25,7 @@ const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) })
     <>
       {notes.map((n) => (
         <div class={place === "hours" ? "door-note on-hours" : "door-note"} data-brk={n.id} hidden>
+          <span class="tape tl" aria-hidden="true" /><span class="tape tr" aria-hidden="true" /><span class="tape bl" aria-hidden="true" /><span class="tape br" aria-hidden="true" />
           <p class="dn-title">{n.title}</p>
           <p class="dn-dates">{n.dates}</p>
           <p class="dn-back">{n.back}</p>
