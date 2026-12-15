@@ -1,0 +1,45 @@
+---
+/* A handwritten note taped over the hero photograph of the front door, the
+   way the village's small businesses announce a break: "Winterpause
+   23.12. – 4.1." on squared paper. Dan's choice, 15 December 2026.
+
+   It is in the page but hidden; the script shows it from the break's notice
+   date until the day before the pub reopens, using the shared clock
+   (Clock.astro). Without the script it never shows, so it cannot outlive
+   the break. The handwriting is whatever the device has (Segoe Print on
+   Windows, Bradley Hand on Apple, the system's cursive on Android): no
+   font is downloaded for it. */
+import { liveBreaks, breakCopy, type Lang } from "../data/pub";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) }));
+---
+
+{
+  notes.length > 0 && (
+    <>
+      {notes.map((n) => (
+        <div class="door-note" data-brk={n.id} hidden>
+          <p class="dn-title">{n.title}</p>
+          <p class="dn-dates">{n.dates}</p>
+          <p class="dn-back">{n.back}</p>
+          {n.signoff && <p class="dn-sign">{n.signoff}</p>}
+        </div>
+      ))}
+      <script is:inline>
+        (function () {
+          var c = window.bbClock && window.bbClock();
+          if (!c) return;
+          var d = c.day(0);
+          if (!d.brk) return;
+          var ns = document.querySelectorAll(".door-note");
+          for (var i = 0; i < ns.length; i++) {
+            if (ns[i].getAttribute("data-brk") === d.brk.id) ns[i].hidden = false;
+          }
+        })();
+      </script>
+    </>
+  )
+}

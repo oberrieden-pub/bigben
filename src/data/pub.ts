@@ -177,27 +177,25 @@ export function weekRows(lang: Lang) {
    it down. So a break is two dates, and the visitor's browser decides from
    today's date in Zurich what to show:
 
-     from `notice` to `lastDay`   a note beside the hours and under the
-                                  status line, giving the dates
-     after `lastDay`, before      "Winterpause. Back on ..." in the
-       `reopen`                   status line, the closed photograph, and
-                                  the note
+     from `notice` to the last    a handwritten note taped over the hero
+       day before `reopen`        photograph, the way the village's small
+                                  businesses put one on the door
+     after `lastDay`, before      also "Winterpause. Back on ..." in the
+       `reopen`                   status line, and the closed photograph
      from `reopen`                nothing at all, and the normal week again
 
    Leave old breaks here or delete them; once `reopen` has passed they
    show nowhere.
 
    Days only, never times (Dan, 15 December 2026): the hours around a break
-   are flexible, so the site names the last day and the day the pub is back,
-   and the status line keeps the normal hours on both. Google's special
-   hours are the landlord's to set; the site does not carry them. */
+   are flexible, so the site names the days and the status line keeps the
+   normal hours on the last day. Google's special hours are the landlord's
+   to set; the site does not carry them. */
 export interface Break {
   notice: string;
   lastDay: string;
   reopen: string;
   name: Record<Lang, string>;
-  closedFor: Record<Lang, string>;
-  hook: Record<Lang, string>;
   signoff?: Record<Lang, string>;
 }
 
@@ -212,15 +210,7 @@ export const breaks: Break[] = [
     lastDay: "2026-12-22",
     reopen: "2027-01-05",
     name: { en: "Winterpause", de: "Winterpause" },
-    closedFor: { en: "Winterpause", de: "Winterpause" },
-    hook: {
-      en: "Even the Guinness needs a holiday.",
-      de: "Auch das Guinness braucht mal Ferien.",
-    },
-    signoff: {
-      en: "Merry Christmas and a happy new year from the Big Ben.",
-      de: "Schöne Festtage und ein gutes neues Jahr wünscht das Big Ben.",
-    },
+    signoff: { en: "Merry Christmas!", de: "Schöne Festtage!" },
   },
 ];
 
@@ -241,12 +231,18 @@ export function addDays(iso: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
-/* "Tuesday 5 January" / "Dienstag, 5. Januar", or without the weekday. */
-export function dateLabel(iso: string, lang: Lang, weekday = true): string {
+/* "Tuesday 5 January" / "Dienstag, 5. Januar". */
+export function dateLabel(iso: string, lang: Lang): string {
   const { m, d, wd } = parts(iso);
-  const dm = lang === "en" ? `${d} ${monthNames.en[m - 1]}` : `${d}. ${monthNames.de[m - 1]}`;
-  if (!weekday) return dm;
-  return lang === "en" ? `${dayNames.en[wd]} ${dm}` : `${dayNames.de[wd]}, ${dm}`;
+  return lang === "en"
+    ? `${dayNames.en[wd]} ${d} ${monthNames.en[m - 1]}`
+    : `${dayNames.de[wd]}, ${d}. ${monthNames.de[m - 1]}`;
+}
+
+/* "23.12.", as written on a note on a Swiss shop door. */
+function shortDate(iso: string): string {
+  const { m, d } = parts(iso);
+  return `${d}.${m}.`;
 }
 
 /* Breaks that have not yet ended, as of the build. One that has ended would
@@ -256,26 +252,15 @@ export function liveBreaks(): Break[] {
   return breaks.filter((b) => b.reopen > today);
 }
 
-/* Every sentence the site says about a break, built from its dates so the
+/* Everything the site says about a break, built from its dates so the
    words cannot disagree with them. */
 export function breakCopy(b: Break, lang: Lang) {
-  const last = dateLabel(b.lastDay, lang);
   const back = dateLabel(b.reopen, lang);
-  const first = dateLabel(addDays(b.lastDay, 1), lang, false);
-  const end = dateLabel(addDays(b.reopen, -1), lang, false);
-  return lang === "en"
-    ? {
-        title: b.name.en + ".",
-        before: `${b.hook.en} Our last day before the break is ${last}, and we're back on ${back}.`,
-        during: `${b.hook.en} We're back on ${back}.${b.signoff ? " " + b.signoff.en : ""}`,
-        soon: `${b.name.en}: closed ${first} to ${end}.`,
-        closed: `${b.closedFor.en}. Back on ${back}.`,
-      }
-    : {
-        title: b.name.de + ".",
-        before: `${b.hook.de} Letzter Tag vor der Pause ist ${last}. Ab ${back}, sind wir wieder da.`,
-        during: `${b.hook.de} Ab ${back}, sind wir wieder da.${b.signoff ? " " + b.signoff.de : ""}`,
-        soon: `${b.name.de}: vom ${first} bis ${end} geschlossen.`,
-        closed: `${b.closedFor.de}. Wieder offen ab ${back}.`,
-      };
+  return {
+    title: b.name[lang],
+    dates: `${shortDate(addDays(b.lastDay, 1))} – ${shortDate(addDays(b.reopen, -1))}`,
+    back: lang === "en" ? `Back on ${back}.` : `Ab ${back}, sind wir wieder da.`,
+    signoff: b.signoff ? b.signoff[lang] : "",
+    status: lang === "en" ? `${b.name.en}. Back on ${back}.` : `${b.name.de}. Wieder offen ab ${back}.`,
+  };
 }

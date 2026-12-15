@@ -5,9 +5,8 @@
    break, so this line, the hero photograph and the hours table agree.
    If the script does not run, the static fallback stays and nothing breaks.
 
-   During a break's notice period a second line under it gives the dates;
-   during the break itself the line says when the pub is back. Both stop by
-   themselves on the reopening day. */
+   During a break the line says when the pub is back, and stops saying it by
+   itself on the reopening day. The run-up is the taped note (DoorNote). */
 import { dayNames, liveBreaks, breakCopy, type Lang } from "../data/pub";
 
 interface Props { lang: Lang }
@@ -37,17 +36,13 @@ const copy = {
 const days = dayNames[lang];
 
 /* Keyed by the break's last day, which is how the clock names it. */
-const brkText: Record<string, { soon: string; closed: string }> = {};
-for (const b of liveBreaks()) {
-  const c = breakCopy(b, lang);
-  brkText[b.lastDay] = { soon: c.soon, closed: c.closed };
-}
+const brkText: Record<string, string> = {};
+for (const b of liveBreaks()) brkText[b.lastDay] = breakCopy(b, lang).status;
 ---
 
 <p class="status" id="status">
   <span class="s-txt">{copy.fallback}</span>
 </p>
-<p class="status-note" id="status-note" hidden></p>
 
 <script is:inline define:vars={{ days, copy, brkText }}>
   (function () {
@@ -78,7 +73,7 @@ for (const b of liveBreaks()) {
       }
       if (!next) return;
       var at = fmt(next.day.slot[0]);
-      if (bt && next.day.k >= today.brk.reopen) text = bt.closed;
+      if (bt && next.day.k >= today.brk.reopen) text = bt;
       else if (next.i === 0) text = copy.today + at + copy.suffix;
       else if (next.i === 1) text = copy.tomorrow + at + copy.suffix;
       else text = copy.later + days[next.day.d] + copy.at + at + copy.suffix;
@@ -93,13 +88,5 @@ for (const b of liveBreaks()) {
     span.textContent = text;
     el.appendChild(dot);
     el.appendChild(span);
-
-    /* The dates, while the break is coming up. Not once the status line
-       itself is saying the pub is closed for it. */
-    var note = document.getElementById("status-note");
-    if (note && bt && today.phase === "before" && text !== bt.closed) {
-      note.textContent = bt.soon;
-      note.hidden = false;
-    }
   })();
 </script>

@@ -186,8 +186,29 @@ html[data-hero="sunday-open"] .hero-bg[data-slot="sunday-open"]{display:block}
 .status .dot{width:8px;height:8px;border-radius:50%;background:var(--cream-muted)}
 .status.is-open .dot{background:#5FBF7F}
 .status.is-open .s-txt{color:#8FD6A6}
-/* The dates of a coming break, under the status line (StatusPill.astro). */
-.status-note{margin:10px 0 0;font-family:"Geist",system-ui,Arial,sans-serif;font-size:14px;color:var(--cream)}
+/* A break: a handwritten note on squared paper, taped over the photograph of
+   the door (DoorNote.astro). The handwriting is the device's own; nothing is
+   downloaded. [hidden] must be restated because display:block outranks it. */
+.door-note{
+  position:relative;width:fit-content;max-width:min(300px,86vw);margin:28px auto 0;padding:22px 28px 18px;
+  background-color:#fdfcf6;
+  background-image:linear-gradient(rgba(96,128,190,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(96,128,190,.2) 1px,transparent 1px);
+  background-size:16px 16px;background-position:-1px -1px;
+  color:#1c3170;font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Marker Felt",cursive;line-height:1.25;
+  transform:rotate(-2.5deg);box-shadow:0 12px 24px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.3);
+}
+.door-note[hidden]{display:none}
+.door-note::before,.door-note::after{
+  content:"";position:absolute;top:-8px;width:64px;height:22px;
+  background:rgba(240,234,214,.72);box-shadow:0 1px 3px rgba(0,0,0,.25);
+}
+.door-note::before{left:-18px;transform:rotate(-36deg)}
+.door-note::after{right:-18px;transform:rotate(36deg)}
+.door-note p{margin:0}
+.door-note .dn-title{font-size:30px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.door-note .dn-dates{font-size:27px;font-weight:700;margin-top:8px;white-space:nowrap}
+.door-note .dn-back{font-size:17px;margin-top:12px}
+.door-note .dn-sign{font-size:18px;margin-top:8px;color:#b0261c}
 
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
 .btn{

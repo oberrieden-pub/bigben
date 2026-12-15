@@ -11,7 +11,7 @@ import { pub } from "../data/pub";
 
 import HeroPhotos from "../components/HeroPhotos.astro";
 import Clock from "../components/Clock.astro";
-import BreakNote from "../components/BreakNote.astro";
+import DoorNote from "../components/DoorNote.astro";
 import barTaps from "../assets/photos/bar-taps.jpg";
 import barWide from "../assets/photos/bar-wide.jpg";
 import dartsBoard from "../assets/photos/darts-board.jpg";
@@ -50,6 +50,7 @@ const alt = { en: "", de: "de" };
       <h1 class="wordmark">Big Ben Pub</h1>
       <p class="tagline">A proper pub, located precisely above a Swiss lake</p>
       <StatusPill lang="en" />
+      <DoorNote lang="en" />
       <div class="actions">
         <a class="btn call" href={pub.phoneHref}>{pub.phoneDisplay}</a>
         <a class="btn" href="/getting-here">Directions</a>
@@ -94,7 +95,6 @@ const alt = { en: "", de: "de" };
     <div class="inner">
       <h2>Opening hours</h2>
       <p class="kicker">Regular week</p>
-      <BreakNote lang="en" />
       <div class="cols">
         <div><Hours lang="en" /></div>
         <div>
