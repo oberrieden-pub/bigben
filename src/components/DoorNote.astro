@@ -8,11 +8,14 @@
    (Clock.astro). Without the script it never shows, so it cannot outlive
    the break. The handwriting is whatever the device has (Segoe Print on
    Windows, Bradley Hand on Apple, the system's cursive on Android): no
-   font is downloaded for it. */
+   font is downloaded for it.
+
+   It appears twice on the home page: over the hero, and taped onto the top
+   of the opening-hours table (place="hours"), each with its own script. */
 import { liveBreaks, breakCopy, type Lang } from "../data/pub";
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; place?: "hero" | "hours" }
+const { lang, place = "hero" } = Astro.props;
 
 const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) }));
 ---
@@ -21,7 +24,7 @@ const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) })
   notes.length > 0 && (
     <>
       {notes.map((n) => (
-        <div class="door-note" data-brk={n.id} hidden>
+        <div class={place === "hours" ? "door-note on-hours" : "door-note"} data-brk={n.id} hidden>
           <p class="dn-title">{n.title}</p>
           <p class="dn-dates">{n.dates}</p>
           <p class="dn-back">{n.back}</p>
