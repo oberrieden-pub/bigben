@@ -56,7 +56,12 @@ for (const b of liveBreaks()) brkText[b.lastDay] = breakCopy(b, lang).status;
     if (!el || !c) return;
 
     var today = c.day(0), slot = today.slot, text, isOpen = false;
-    var bt = today.brk ? brkText[today.brk.id] : null;
+    /* The break the pub is in, or goes into tonight: after closing on the
+       last day the line already says when it is back. */
+    var tomorrow = c.day(1);
+    var brk = today.phase === "during" ? today.brk
+      : tomorrow.phase === "during" ? tomorrow.brk : null;
+    var bt = brk ? brkText[brk.id] : null;
 
     if (slot && c.t >= slot[0] && c.t < slot[1]) {
       isOpen = true;
@@ -73,7 +78,7 @@ for (const b of liveBreaks()) brkText[b.lastDay] = breakCopy(b, lang).status;
       }
       if (!next) return;
       var at = fmt(next.day.slot[0]);
-      if (bt && next.day.k >= today.brk.reopen) text = bt;
+      if (bt && next.day.k >= brk.reopen) text = bt;
       else if (next.i === 0) text = copy.today + at + copy.suffix;
       else if (next.i === 1) text = copy.tomorrow + at + copy.suffix;
       else text = copy.later + days[next.day.d] + copy.at + at + copy.suffix;

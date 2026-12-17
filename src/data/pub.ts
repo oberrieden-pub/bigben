@@ -203,10 +203,11 @@ export interface Break {
    readers here know that much German (Dan, 15 December 2026).
 
    Christmas 2026, per the landlord via Dan, 15 December 2026: last day
-   Tuesday 22 December, open as normal from Tuesday 5 January. */
+   Tuesday 22 December, open as normal from Tuesday 5 January. The notes go
+   up on the first closed day, not before (Dan, 17 December 2026). */
 export const breaks: Break[] = [
   {
-    notice: "2026-12-08",
+    notice: "2026-12-23",
     lastDay: "2026-12-22",
     reopen: "2027-01-05",
     name: { en: "Winterpause", de: "Winterpause" },
