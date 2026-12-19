@@ -17,14 +17,20 @@ import { liveBreaks, breakCopy, type Lang } from "../data/pub";
 interface Props { lang: Lang; place?: "hero" | "hours" }
 const { lang, place = "hero" } = Astro.props;
 
-const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) }));
+/* Each note has its own first day: the hero's is the break's notice date,
+   the hours table's is `hoursFrom` if the break gives one. */
+const notes = liveBreaks().map((b) => ({
+  id: b.lastDay,
+  from: place === "hours" ? (b.hoursFrom ?? b.notice) : b.notice,
+  ...breakCopy(b, lang),
+}));
 ---
 
 {
   notes.length > 0 && (
     <>
       {notes.map((n) => (
-        <div class={place === "hours" ? "door-note on-hours" : "door-note"} data-brk={n.id} hidden>
+        <div class={place === "hours" ? "door-note on-hours" : "door-note"} data-brk={n.id} data-from={n.from} hidden>
           <span class="tape tl" aria-hidden="true" /><span class="tape tr" aria-hidden="true" /><span class="tape bl" aria-hidden="true" /><span class="tape br" aria-hidden="true" />
           <p class="dn-title">{n.title}</p>
           <p class="dn-dates">{n.dates}</p>
@@ -40,7 +46,8 @@ const notes = liveBreaks().map((b) => ({ id: b.lastDay, ...breakCopy(b, lang) })
           if (!d.brk) return;
           var ns = document.querySelectorAll(".door-note");
           for (var i = 0; i < ns.length; i++) {
-            if (ns[i].getAttribute("data-brk") === d.brk.id) ns[i].hidden = false;
+            if (ns[i].getAttribute("data-brk") === d.brk.id &&
+                d.k >= ns[i].getAttribute("data-from")) ns[i].hidden = false;
           }
         })();
       </script>

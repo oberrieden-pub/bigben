@@ -180,8 +180,10 @@ export function weekRows(lang: Lang) {
      from `notice` to the last    a handwritten note taped over the hero
        day before `reopen`        photograph, the way the village's small
                                   businesses put one on the door
-     after `lastDay`, before      also "Winterpause. Back on ..." in the
-       `reopen`                   status line, and the closed photograph
+     from `hoursFrom` (or         the same note, bigger, taped over the
+       `notice`)                  times in the opening-hours table
+     after closing on `lastDay`   also "Winterpause. Back on ..." in the
+       until `reopen`             status line, and the closed photograph
      from `reopen`                nothing at all, and the normal week again
 
    Leave old breaks here or delete them; once `reopen` has passed they
@@ -193,6 +195,7 @@ export function weekRows(lang: Lang) {
    to set; the site does not carry them. */
 export interface Break {
   notice: string;
+  hoursFrom?: string;
   lastDay: string;
   reopen: string;
   name: Record<Lang, string>;
@@ -203,11 +206,13 @@ export interface Break {
    readers here know that much German (Dan, 15 December 2026).
 
    Christmas 2026, per the landlord via Dan, 15 December 2026: last day
-   Tuesday 22 December, open as normal from Tuesday 5 January. The notes go
-   up on the first closed day, not before (Dan, 17 December 2026). */
+   Tuesday 22 December, open as normal from Tuesday 5 January. The note at
+   the top goes up on 19 December, the one over the opening hours on the
+   22nd (Dan, 19 December 2026). */
 export const breaks: Break[] = [
   {
-    notice: "2026-12-23",
+    notice: "2026-12-19",
+    hoursFrom: "2026-12-22",
     lastDay: "2026-12-22",
     reopen: "2027-01-05",
     name: { en: "Winterpause", de: "Winterpause" },
